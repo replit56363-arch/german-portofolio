@@ -61,7 +61,7 @@ export default function Login() {
             <p className="mt-7 max-w-md text-base leading-7 text-[#a9bfd8]">Ruang kerja untuk mengelola portofolio bahasa siswa dan menghubungkan talenta siap kerja dengan partner Jerman.</p>
             <div className="mt-12 grid max-w-md grid-cols-2 gap-4 border-t border-[#315276] pt-5"><div><p className="font-mono-ui text-xl font-bold text-[#f4bf68]">01</p><p className="mt-1 text-xs text-[#9ab1ce]">Satu profil lengkap</p></div><div><p className="font-mono-ui text-xl font-bold text-[#f4bf68]">04</p><p className="mt-1 text-xs text-[#9ab1ce]">Level terukur</p></div></div>
           </div>
-          <p className="relative text-xs text-[#7895b7]">Lernpfad Portfolio Office · Akses khusus partner</p>
+          <p className="relative text-xs text-[#7895b7]">ICH LIEBE DEUTSCH MEDAN · Admin & CMS Office</p>
         </div>
         <div className="flex w-full items-center justify-center bg-[#f5f9fd] px-6 py-12 text-[#213550] sm:px-12 lg:w-[47%] lg:px-16">
           <div className="w-full max-w-[400px] rise-in">
@@ -70,9 +70,9 @@ export default function Login() {
               <label className="block"><span className="mb-2 block text-xs font-bold text-[#4c6581]">Email admin</span><div className="relative"><Mail size={17} className="absolute left-3.5 top-3.5 text-[#8ca2b9]" /><input required autoComplete="username" type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="admin@co.id" className="h-12 w-full rounded-xl border border-[#ccdce9] bg-[#fbfdff] pl-11 pr-4 text-sm outline-none transition-colors placeholder:text-[#aab8c6] focus:border-[#3283b1] focus:ring-4 focus:ring-[#6fd5ee]/15" data-testid="input-email" /></div></label>
               <label className="block"><span className="mb-2 block text-xs font-bold text-[#4c6581]">Kata sandi</span><div className="relative"><LockKeyhole size={17} className="absolute left-3.5 top-3.5 text-[#8ca2b9]" /><input required autoComplete="current-password" minLength={1} type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Masukkan kata sandi" className="h-12 w-full rounded-xl border border-[#ccdce9] bg-[#fbfdff] pl-11 pr-4 text-sm outline-none transition-colors placeholder:text-[#aab8c6] focus:border-[#3283b1] focus:ring-4 focus:ring-[#6fd5ee]/15" data-testid="input-password" /></div></label>
               {login.isError && <div className="rounded-xl border border-[#f2c8c4] bg-[#fff2f0] px-4 py-3 text-sm font-medium text-[#aa4e46]" data-testid="status-login-error">Email atau kata sandi tidak sesuai. Coba lagi.</div>}
-              <button type="submit" disabled={login.isPending} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1b5a9f] text-sm font-bold text-white shadow-[0_8px_18px_rgba(27,90,159,.18)] transition-all hover:bg-[#154d8b] active:scale-[.99] disabled:cursor-wait disabled:opacity-70" data-testid="button-login">{login.isPending ? "Memeriksa akses…" : "Masuk ke portfolio"}<ArrowRight size={17} /></button>
+              <button type="submit" disabled={login.isPending} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#1b5a9f] text-sm font-bold text-white shadow-[0_8px_18px_rgba(27,90,159,.18)] transition-all hover:bg-[#154d8b] active:scale-[.99] disabled:cursor-wait disabled:opacity-70" data-testid="button-login">{login.isPending ? "Memeriksa akses…" : "Masuk ke admin"}<ArrowRight size={17} /></button>
             </form>
-            <p className="mt-8 text-center text-[11px] leading-5 text-[#8a9caf]">Akses ini bersifat privat untuk tim Lernpfad<br />dan partner penempatan terverifikasi.</p>
+            <p className="mt-8 text-center text-[11px] leading-5 text-[#8a9caf]">Akses ini bersifat privat untuk tim internal<br />ICH LIEBE DEUTSCH MEDAN.</p>
             <Link href="/" className="mt-6 block text-center text-xs font-semibold text-[#5d7994] hover:text-[#1b5a9f]" data-testid="link-login-home">Kembali ke beranda publik</Link>
           </div>
         </div>

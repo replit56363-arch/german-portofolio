@@ -1,140 +1,33 @@
 import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
-  BadgeCheck,
-  BarChart3,
-  BriefcaseBusiness,
+  Building2,
   CalendarDays,
   Check,
   ChevronDown,
-  CircleCheck,
-  FileCheck2,
   Globe2,
+  GraduationCap,
   Handshake,
-  Languages,
-  Plane,
+  HeartPulse,
   Quote,
   ShieldCheck,
   Sparkles,
+  Truck,
   UsersRound,
+  UtensilsCrossed,
 } from "lucide-react";
 import { Link } from "wouter";
 import { useGetSiteContent, getGetSiteContentQueryKey } from "@workspace/api-client-react";
 import { useCmsSection } from "@/lib/use-cms";
 import { useLanguage } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
 import { getLocalizedArticle } from "@/lib/news-translations";
-import { SectionEyebrow } from "@/components/portfolio-ui";
+import { getSafeHref, getSafeMediaUrl, isExternalHref } from "@/lib/safe-url";
 import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 import { AlumniHero } from "@/components/alumni-hero";
 import { InfiniteLogoSlider } from "@/components/infinite-logo-slider";
-
-type LucideIcon = typeof UsersRound;
-
-type LandingSummary = {
-  totalStudents: number;
-  readyToPlace: number;
-  placedStudents: number;
-  inProgress: number;
-  placementRate: number;
-  byLevel: Array<{ level: string; count: number }>;
-  programs: Array<{ program: string; count: number }>;
-};
-
-const defaultServiceCards: Array<{ number: string; icon: LucideIcon; title: string; text: string; accent: string }> = [
-  {
-    number: "01",
-    icon: UsersRound,
-    title: "Rekrutmen di Indonesia",
-    text: "Kami bertemu calon peserta langsung di kota asalnya, memahami motivasi, dan menyaring kesiapan sejak percakapan pertama.",
-    accent: "sea",
-  },
-  {
-    number: "02",
-    icon: BriefcaseBusiness,
-    title: "Portfolio kandidat",
-    text: "Profil rapi memperlihatkan pengalaman, kemampuan bahasa, minat profesi, dan konteks manusia di balik setiap berkas.",
-    accent: "coral",
-  },
-  {
-    number: "03",
-    icon: FileCheck2,
-    title: "Dokumen dan visa",
-    text: "Tim membantu menyiapkan, menerjemahkan, serta menelusuri dokumen sampai proses bersama pihak terkait.",
-    accent: "butter",
-  },
-  {
-    number: "04",
-    icon: Languages,
-    title: "Pelatihan bahasa Jerman",
-    text: "Pembelajaran terarah dari fondasi hingga percakapan kerja, dengan progres yang bisa dibaca peserta dan pemberi kerja.",
-    accent: "ink",
-  },
-  {
-    number: "05",
-    icon: Plane,
-    title: "Perjalanan terkoordinasi",
-    text: "Penerbangan, transfer, dan momen kedatangan direncanakan bersama agar hari pertama terasa jelas dan terurus.",
-    accent: "lavender",
-  },
-  {
-    number: "06",
-    icon: Handshake,
-    title: "Dukungan setelah tiba",
-    text: "Pendampingan tidak berhenti di bandara. Kami tetap hadir saat peserta mulai Ausbildung dan membangun hidup baru.",
-    accent: "sand",
-  },
-];
-
-const defaultProcessSteps = [
-  { number: "01", title: "Mendengar kebutuhan", text: "Kami mulai dari peran, budaya kerja, dan kualitas kandidat yang benar-benar dicari tim Anda." },
-  { number: "02", title: "Menemukan yang tepat", text: "Kandidat diseleksi melalui percakapan, dokumen, dan asesmen bahasa yang relevan." },
-  { number: "03", title: "Menyiapkan perpindahan", text: "Pelatihan, dokumen, visa, dan perjalanan dirangkai menjadi satu rencana yang transparan." },
-  { number: "04", title: "Menjaga hubungan", text: "Setelah tiba, ada satu tim yang tetap mudah dihubungi oleh peserta maupun partner." },
-];
-
-const updates = [
-  { date: "12 JUN 2024", tag: "Cerita peserta", title: "Dari Bandung ke dapur hotel di Baden-Württemberg", tone: "coral" },
-  { date: "28 MEI 2024", tag: "Untuk partner", title: "Apa yang perlu disiapkan sebelum membuka posisi Ausbildung?", tone: "sea" },
-  { date: "07 MEI 2024", tag: "Bahasa", title: "Mengapa bahasa kerja dimulai dari kebiasaan kecil", tone: "butter" },
-];
-
-const faqs = [
-  ["Profesi apa yang saat ini paling banyak dicari?", "Partner kami biasanya datang dari bidang hospitality, kesehatan, perdagangan, industri, dan layanan. Kami membantu membaca kebutuhan peran sebelum mencocokkan kandidat."],
-  ["Apakah kandidat sudah bisa berbahasa Jerman?", "Setiap profil menunjukkan level dan bukti progres secara jujur. Program bergerak dari A1 menuju B2 sesuai target Ausbildung dan kebutuhan tempat kerja."],
-  ["Bagaimana prosesnya dimulai?", "Masuk ke portal partner untuk melihat katalog yang tersedia, lalu gunakan profil dan status kandidat sebagai dasar percakapan awal."],
-];
-
-function useLandingSummary() {
-  return useQuery<LandingSummary>({
-    queryKey: ["/api/landing-summary"],
-    queryFn: async () => {
-      const response = await fetch("/api/landing-summary");
-      if (!response.ok) throw new Error("Ringkasan portfolio belum tersedia.");
-      return response.json() as Promise<LandingSummary>;
-    },
-    staleTime: 60_000,
-  });
-}
-
-function LandingLogo({ light = false }: { light?: boolean }) {
-  return (
-    <div className={`flex items-center gap-3 ${light ? "text-[#f5f0e7]" : "text-[#173d3a]"}`}>
-      <div className={`relative grid h-9 w-9 place-items-center rounded-full border-2 ${light ? "border-[#a9d5c8]" : "border-[#173d3a]"}`}>
-        <span className={`absolute h-5 w-px rotate-45 ${light ? "bg-[#e57c61]" : "bg-[#d35f46]"}`} />
-        <span className={`absolute h-5 w-px -rotate-45 ${light ? "bg-[#e57c61]" : "bg-[#d35f46]"}`} />
-        <span className={`relative h-1.5 w-1.5 rounded-full ${light ? "bg-[#f4c76b]" : "bg-[#d35f46]"}`} />
-      </div>
-      <div>
-        <div className="font-['Fraunces'] text-[20px] font-semibold leading-none tracking-[-0.04em]">Lernpfad</div>
-        <div className={`mt-1 font-mono-ui text-[8px] font-bold uppercase tracking-[0.18em] ${light ? "text-[#a9d5c8]" : "text-[#77918b]"}`}>Indonesia · Deutschland</div>
-      </div>
-    </div>
-  );
-}
 
 function SectionLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -146,79 +39,187 @@ function SectionLabel({ children, light = false }: { children: React.ReactNode; 
 }
 
 export default function Landing() {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const { language, t } = useLanguage();
   const contentQuery = useGetSiteContent({ query: { queryKey: getGetSiteContentQueryKey() } });
-  const summaryQuery = useLandingSummary();
   const { data: homeCms } = useCmsSection("home");
   const { data: newsCms } = useCmsSection("news");
 
-  const rawNewsList = newsCms?.items && Array.isArray(newsCms.items) && newsCms.items.length > 0 
-    ? newsCms.items.slice(0, 3) 
-    : [
-        { id: 1, date: "18 JUN 2024", category: "Media", tag: "Media", title: "Bagaimana peserta Ausbildung dari Indonesia membantu menjawab kebutuhan tenaga kerja?", tone: "coral" },
-        { id: 2, date: "12 JUN 2024", category: "Cerita", tag: "Cerita peserta", title: "Dari Medan ke dapur hotel di Baden-Württemberg", tone: "sea" },
-        { id: 3, date: "03 SEP 2023", category: "Partner", tag: "Untuk partner", title: "Peluang Ausbildung Perawat dan Hospitaliti di Jerman", tone: "butter" },
-      ];
+  useSEO({
+    title: t("hero.title", homeCms?.title || "ICH LIEBE DEUTSCH MEDAN — Kursus Bahasa Jerman & Persiapan Kandidat Ausbildung"),
+    description: t(
+      "hero.description",
+      homeCms?.description ||
+        "Kursus bahasa Jerman A1–B2 di Medan Polonia dan mitra persiapan kandidat Ausbildung bagi perusahaan di Jerman."
+    ),
+    canonicalPath: "/",
+    lang: language,
+  });
+
+  const rawNewsList =
+    newsCms?.items && Array.isArray(newsCms.items) && newsCms.items.length > 0
+      ? newsCms.items.filter((it: any) => it.published !== false).slice(0, 3)
+      : [
+          {
+            id: 1,
+            date: "04 SEP 2024",
+            category: "Program",
+            tag: "Program",
+            title: "Mengenal 5 Program Kursus & Jalur Ke Jerman di Ich Liebe Deutsch Medan",
+            tone: "coral",
+          },
+          {
+            id: 2,
+            date: "20 AGU 2024",
+            category: "Ausbildung",
+            tag: "Ausbildung",
+            title: "Pelatihan Khusus Kosakata Profesi bagi Pemegang Kontrak Kerja (Ausbildungsvertrag)",
+            tone: "sea",
+          },
+        ];
 
   const newsList = useMemo(() => {
     return rawNewsList.map((item: any) => getLocalizedArticle(item, language));
   }, [rawNewsList, language]);
 
-  const title = language !== "id" ? t("hero.title", homeCms?.title) : (homeCms?.title || contentQuery.data?.title || "ICH LIEBE DEUTSCH MEDAN");
-  const description = language !== "id" ? t("hero.description", homeCms?.description) : (homeCms?.description || contentQuery.data?.description || "Belajar bahasa Jerman, memahami kehidupan di Jerman, dan mempersiapkan masa depan dengan lebih baik bersama pendiri lulusan UNIMED yang berpengalaman 6 tahun tinggal di Jerman.");
-  const primaryCta = language !== "id" ? t("hero.cta_wa", homeCms?.primaryCta) : (homeCms?.primaryCta || "Konsultasi WhatsApp");
-  const primaryCtaHref = homeCms?.primaryCtaHref || "https://wa.me/6282127324453";
-  const eyebrow = language !== "id" ? t("hero.eyebrow", homeCms?.eyebrow) : (homeCms?.eyebrow || "Lembaga Kursus Bahasa Jerman Resmi · Medan");
+  const b2bSection = homeCms?.b2bSection || {};
+  const b2bSectors = useMemo(() => {
+    const defaultSectors = [
+      {
+        id: 1,
+        field: "Pflege",
+        icon: HeartPulse,
+        title: "Pflege",
+        description:
+          language === "id"
+            ? "Klinik, panti lansia, & layanan kesehatan (persiapan B1/B2 termasuk kosakata keperawatan)."
+            : language === "en"
+            ? "Hospitals, senior care homes, and outpatient services (B1/B2 prep including nursing terminology)."
+            : "Seniorenheime, Kliniken und ambulante Dienste (B1/B2 Vorbereitung inkl. Pflegevokabular).",
+      },
+      {
+        id: 2,
+        field: "Hotel und Gastronomie",
+        icon: UtensilsCrossed,
+        title: "Hotel & Gastronomie",
+        description:
+          language === "id"
+            ? "Perhotelan, restoran, dan dapur dengan latihan komunikasi layanan & instruksi kerja."
+            : language === "en"
+            ? "Hotel management, restaurant, and kitchen with practical service and teamwork communication."
+            : "Hotelfach, Restaurant und Küche mit praxisnahem Kommunikations- und Servicetraining.",
+      },
+      {
+        id: 3,
+        field: "Logistik",
+        icon: Truck,
+        title: "Logistik",
+        description:
+          language === "id"
+            ? "Pergudangan dan logistik dengan fokus instruksi kerja, keselamatan, dan ketepatan waktu."
+            : language === "en"
+            ? "Warehouse logistics focused on work instructions, safety protocols, and reliability."
+            : "Fachkräfte für Lagerlogistik mit Fokus auf Arbeitsanweisungen, Sicherheit und Zuverlässigkeit.",
+      },
+      {
+        id: 4,
+        field: "Andere",
+        icon: Building2,
+        title: language === "id" ? "Bidang Lainnya" : language === "en" ? "Other Trades" : "Weitere Berufe",
+        description:
+          language === "id"
+            ? "Teknik, mekatronika, handwerk, dan administrasi sesuai kebutuhan perusahaan."
+            : language === "en"
+            ? "Technical trades, mechatronics, crafts, and commercial apprenticeships upon request."
+            : "Technik, Handwerk, Mechatronik und kaufmännische Ausbildungsberufe nach Bedarf.",
+      },
+    ];
 
-  const trustedPartners = homeCms?.trustedPartners || ["Bergblick Hotels", "Küchenwerk", "Pflegehaus Nord", "Rhein & Raum"];
-  
-  const serviceCards = [
-    {
-      number: "01",
-      icon: UsersRound,
-      title: t("programs.card1_title", "Ausbildung"),
-      text: t("programs.card1_desc", "Sekolah kejuruan (Berufsschule) digabung praktik kerja di perusahaan Jerman dengan uang saku bulanan. Durasi 2–3,5 tahun (Perawat, Gastro, IT, Teknik, Bisnis)."),
-      accent: "sea",
-    },
-    {
-      number: "02",
-      icon: Handshake,
-      title: t("programs.card2_title", "Au Pair"),
-      text: t("programs.card2_desc", "Program pertukaran budaya tinggal bersama keluarga Jerman (Host Family). Mendapat uang saku, kamar pribadi, makan gratis, dan kursus bahasa Jerman."),
-      accent: "coral",
-    },
-    {
-      number: "03",
-      icon: Sparkles,
-      title: t("programs.card3_title", "FSJ / BFD"),
-      text: t("programs.card3_desc", "Freiwilliges Soziales Jahr / Bundesfreiwilligendienst: program sukarelawan sosial 1 tahun di rumah sakit, panti sosial, atau TK dengan uang saku dan akomodasi."),
-      accent: "butter",
-    },
-    {
-      number: "04",
-      icon: ShieldCheck,
-      title: t("programs.card4_title", "G to G Perawat"),
-      text: t("programs.card4_desc", "Program resmi antar-pemerintah (Government to Government) penempatan tenaga perawat profesional Indonesia di berbagai fasilitas kesehatan di Jerman."),
-      accent: "ink",
-    },
-    {
-      number: "05",
-      icon: Globe2,
-      title: t("programs.card5_title", "Kuliah / Studium"),
-      text: t("programs.card5_desc", "Persiapan kuliah universitas di Jerman (Bachelor/Master), Studienkolleg, sertifikasi bahasa C1/TestDaF, dan bimbingan dokumen universitas."),
-      accent: "lavender",
-    },
-  ];
+    if (language === "id" && Array.isArray(b2bSection.sectors) && b2bSection.sectors.length > 0) {
+      return b2bSection.sectors.map((sec: any, idx: number) => ({
+        ...defaultSectors[idx % defaultSectors.length],
+        ...sec,
+        icon: defaultSectors[idx % defaultSectors.length].icon,
+        field: defaultSectors[idx % defaultSectors.length].field,
+      }));
+    }
+    return defaultSectors;
+  }, [b2bSection.sectors, language]);
 
-  const processSteps = [
-    { number: t("approach.step1_num", "01"), title: t("approach.step1_title", "Konsultasi & Pemetaan"), text: t("approach.step1_text", "Menganalisis minat, latar belakang pendidikan, dan memilih jalur resmi ke Jerman yang paling tepat.") },
-    { number: t("approach.step2_num", "02"), title: t("approach.step2_title", "Kursus Bahasa Jerman Terarah"), text: t("approach.step2_text", "Pelatihan intensif tingkat A1, A2, hingga B1/B2 dengan kurikulum standar Goethe-Institut, dipandu langsung oleh alumni UNIMED.") },
-    { number: t("approach.step3_num", "03"), title: t("approach.step3_title", "Dokumen & Wawancara"), text: t("approach.step3_text", "Penyusunan Lebenslauf, Anschreiben, serta simulasi wawancara dengan pemberi kerja / host family di Jerman.") },
-    { number: t("approach.step4_num", "04"), title: t("approach.step4_title", "Kontrak & Visa Resmi"), text: t("approach.step4_text", "Pendampingan pengurusan kontrak resmi (Ausbildungsvertrag), verifikasi kedutaan, asuransi, dan pengajuan visa nasional.") },
-    { number: t("approach.step5_num", "05"), title: t("approach.step5_title", "Kemandirian & Adaptasi"), text: t("approach.step5_text", "Pembekalan budaya kehidupan sehari-hari, perumahan, pendaftaran kota (Anmeldung), dan jaringan komunitas alumni.") },
-  ];
+  const serviceCards = useMemo(() => {
+    const defaults = [
+      {
+        number: "01",
+        icon: UsersRound,
+        title: t("programs.card1_title", "1. Ausbildung"),
+        text: t("programs.card1_desc", "Sekolah kejuruan (Berufsschule) digabung praktik kerja di perusahaan Jerman dengan uang saku bulanan. Durasi 2–3,5 tahun (Perawat, Gastro, Logistik, Teknik, Bisnis)."),
+        accent: "sea",
+      },
+      {
+        number: "02",
+        icon: Handshake,
+        title: t("programs.card2_title", "2. Au Pair"),
+        text: t("programs.card2_desc", "Program pertukaran budaya tinggal bersama keluarga Jerman (Host Family). Mendapat uang saku, kamar pribadi, makan gratis, dan kursus bahasa Jerman."),
+        accent: "coral",
+      },
+      {
+        number: "03",
+        icon: Sparkles,
+        title: t("programs.card3_title", "3. FSJ / BFD"),
+        text: t("programs.card3_desc", "Freiwilliges Soziales Jahr / Bundesfreiwilligendienst: program sukarelawan sosial 1 tahun di rumah sakit, panti sosial, atau TK dengan uang saku."),
+        accent: "butter",
+      },
+      {
+        number: "04",
+        icon: ShieldCheck,
+        title: t("programs.card4_title", "4. G to G Perawat"),
+        text: t("programs.card4_desc", "Persiapan bahasa Jerman bagi tenaga kesehatan dan perawat yang berencana mengikuti program kerja sama antar pemerintah Indonesia – Jerman."),
+        accent: "ink",
+      },
+      {
+        number: "05",
+        icon: Globe2,
+        title: t("programs.card5_title", "5. Kuliah / Studium"),
+        text: t("programs.card5_desc", "Persiapan bahasa Jerman (B2/C1) bagi calon mahasiswa universitas atau Studienkolleg di Jerman."),
+        accent: "lavender",
+      },
+    ];
+
+    if (language === "id" && Array.isArray(homeCms?.programCards) && homeCms.programCards.length > 0) {
+      return homeCms.programCards.map((c: any, idx: number) => ({
+        number: c.number || `0${idx + 1}`,
+        icon: defaults[idx % defaults.length].icon,
+        title: c.title,
+        text: c.text,
+        accent: c.accent || defaults[idx % defaults.length].accent,
+      }));
+    }
+    return defaults;
+  }, [homeCms?.programCards, language, t]);
+
+  const processSteps = useMemo(() => {
+    const defaults = [
+      { number: t("approach.step1_num", "01"), title: t("approach.step1_title", "Konsultasi Awal & Pemetaan"), text: t("approach.step1_text", "Menganalisis minat, latar belakang pendidikan, usia, dan memilih jalur persiapan yang paling tepat.") },
+      { number: t("approach.step2_num", "02"), title: t("approach.step2_title", "Kursus Bahasa Jerman Intensif (A1–B2)"), text: t("approach.step2_text", "Pelatihan bahasa terarah A1–B2 dan persiapan menghadapi ujian bahasa yang diakui (Goethe-Zertifikat, telc), dipandu oleh lulusan UNIMED.") },
+      { number: t("approach.step3_num", "03"), title: t("approach.step3_title", "Berkas Lamaran & Latihan Wawancara"), text: t("approach.step3_text", "Penyusunan Lebenslauf standar Jerman, Anschreiben, serta simulasi wawancara online bersama perusahaan di Jerman.") },
+      { number: t("approach.step4_num", "04"), title: t("approach.step4_title", "Pendampingan Kontrak & Persiapan Visa"), text: t("approach.step4_text", "Pendampingan persiapan dokumen kontrak (Ausbildungsvertrag) dan pengajuan visa. Keputusan akhir berada di tangan otoritas Jerman.") },
+      { number: t("approach.step5_num", "05"), title: t("approach.step5_title", "Pembekalan Budaya & Kemandirian"), text: t("approach.step5_text", "Pembekalan etos kerja Jerman, komunikasi di tempat kerja, dan adaptasi hidup mandiri.") },
+    ];
+
+    if (language === "id" && Array.isArray(homeCms?.processSteps) && homeCms.processSteps.length > 0) {
+      return homeCms.processSteps.map((st: any, idx: number) => ({
+        number: st.number || `0${idx + 1}`,
+        title: st.title,
+        text: st.text,
+      }));
+    }
+    return defaults;
+  }, [homeCms?.processSteps, language, t]);
+
+  const visibleHomeStats = useMemo(() => {
+    if (!Array.isArray(homeCms?.stats)) return [];
+    return homeCms.stats.filter((st: any) => st && st.visible !== false);
+  }, [homeCms?.stats]);
 
   const currentFaqs = [
     [t("faq.q1"), t("faq.a1")],
@@ -227,20 +228,31 @@ export default function Landing() {
     [t("faq.q4"), t("faq.a4")],
   ];
 
-  const quoteText = t("quote.text", homeCms?.quoteText || "“Di ICH LIEBE DEUTSCH MEDAN saya tidak hanya belajar tata bahasa, tapi belajar bagaimana menghadapi kehidupan nyata dan bekerja profesional di Jerman.”");
-  const quoteAuthor = t("quote.author", homeCms?.quoteAuthor || "— Alumni Peserta Bimbingan · Jerman");
-  const ctaTitle = t("cta_banner.title", homeCms?.ctaTitle || "Wujudkan impian masa depan Anda di Jerman bersama kami.");
-  const ctaSubtitle = t("cta_banner.subtitle", homeCms?.ctaSubtitle || "Konsultasikan impian dan rencana Anda bersama tim ICH LIEBE DEUTSCH MEDAN. Kami siap mendampingi dari nol hingga tiba di Jerman.");
-  const ctaButtonText = t("cta_banner.button", homeCms?.ctaButtonText || "Hubungi WhatsApp Kami");
-  const ctaButtonHref = homeCms?.ctaButtonHref || "https://wa.me/6282127324453";
+  const quoteText =
+    language !== "id"
+      ? t("quote.text")
+      : homeCms?.quoteText ||
+        contentQuery.data?.trustText ||
+        "“Belajar bahasa Jerman bukan sekadar menguasai tata bahasa, melainkan bekal penting untuk berkomunikasi, beradaptasi, dan mandiri di masyarakat Jerman.”";
+  const quoteAuthor =
+    language !== "id"
+      ? t("quote.author")
+      : homeCms?.quoteAuthor || "— Pendiri ICH LIEBE DEUTSCH MEDAN (UNIMED & Ausbildung 2020)";
+  const ctaTitle =
+    language !== "id" ? t("cta_banner.title") : homeCms?.ctaTitle || "Siap Melangkah atau Mencari Kandidat?";
+  const ctaSubtitle =
+    language !== "id"
+      ? t("cta_banner.subtitle")
+      : homeCms?.ctaSubtitle ||
+        "Calon siswa dan perusahaan Jerman dapat menghubungi tim kami di Medan Polonia untuk konsultasi kursus maupun kebutuhan kandidat Ausbildung.";
+  const ctaButtonText =
+    language !== "id" ? t("cta_banner.button") : homeCms?.ctaButtonText || "Hubungi WhatsApp Kami";
+  const ctaButtonHref = getSafeHref(homeCms?.ctaButtonHref, "https://wa.me/6282127324453");
+  const licenseBadge = (homeCms?.legalLicenseNumber || "").trim();
 
-  const summary = summaryQuery.data;
-  const stats = [
-    { value: summary?.totalStudents ?? (homeCms?.stats?.[0]?.value || "48+"), label: t("stats.students", "profil dalam bimbingan"), icon: UsersRound },
-    { value: summary?.readyToPlace ?? (homeCms?.stats?.[1]?.value || "19"), label: t("stats.ready", "siap diberangkatkan"), icon: BadgeCheck },
-    { value: summary ? `${summary.placementRate}%` : (homeCms?.stats?.[2]?.value || "98%"), label: t("stats.placement_rate", "tingkat keberhasilan"), icon: BarChart3 },
-  ];
-  const navTo = (id: string) => { setMenuOpen(false); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); };
+  const navTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
 
   return (
     <div className="min-h-[100dvh] overflow-hidden bg-[#f5eee3] text-[#173d3a] selection:bg-[#f4c76b] selection:text-[#173d3a]">
@@ -261,34 +273,122 @@ export default function Landing() {
 
         <InfiniteLogoSlider />
 
+        {/* B2B Section for German Companies */}
+        <section className="border-b border-[#173d3a]/15 bg-[#e7f0e9] px-5 py-20 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-[1240px]">
+            <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+              <div className="max-w-2xl">
+                <SectionLabel>
+                  {language !== "id"
+                    ? t("b2b_home.eyebrow")
+                    : b2bSection.eyebrow || "Für deutsche Ausbildungsbetriebe"}
+                </SectionLabel>
+                <h2 className="mt-5 font-['Fraunces'] text-3xl font-medium leading-[.96] tracking-[-0.06em] text-[#173d3a] sm:text-5xl">
+                  {language !== "id"
+                    ? t("b2b_home.title")
+                    : b2bSection.title || "Kandidaten aus Medan – sprachlich und kulturell vorbereitet"}
+                </h2>
+                <p className="mt-5 max-w-xl text-[15px] leading-7 text-[#486961]">
+                  {language !== "id"
+                    ? t("b2b_home.subtitle")
+                    : b2bSection.subtitle ||
+                      "Anda perusahaan Jerman yang mencari calon Auszubildende untuk Pflege, Hotel & Gastronomie, atau Logistik? Peserta kami belajar bahasa Jerman intensif hingga B1/B2 dan dilatih etos kerja serta simulasi wawancara online."}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href={getSafeHref(b2bSection.ctaHref, "/kandidaten")}
+                  className="inline-flex items-center gap-2 rounded-full bg-[#173d3a] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#f5eee3] transition-colors hover:bg-[#d35f46]"
+                >
+                  {language !== "id" ? t("b2b_home.cta") : b2bSection.ctaText || "Lihat Profil Kandidat"}
+                  <ArrowRight size={15} />
+                </Link>
+                <Link
+                  href={getSafeHref(b2bSection.secondaryCtaHref, "/fuer-unternehmen")}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#173d3a] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-colors hover:bg-[#173d3a] hover:text-[#f5eee3]"
+                >
+                  {language !== "id" ? t("b2b_home.secondary_cta") : b2bSection.secondaryCtaText || "Info Untuk Perusahaan"}
+                  <ArrowUpRight size={15} />
+                </Link>
+              </div>
+            </div>
+
+            <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {b2bSectors.map((sec: any) => {
+                const SectorIcon = sec.icon || Building2;
+                return (
+                  <Link
+                    key={sec.id || sec.title}
+                    href={`/kandidaten?field=${encodeURIComponent(sec.field || "Pflege")}`}
+                    className="group flex flex-col justify-between rounded-[1.4rem] border border-[#173d3a]/15 bg-[#f5eee3] p-6 transition-all hover:-translate-y-1 hover:border-[#d35f46]"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <div className="grid h-11 w-11 place-items-center rounded-xl bg-[#e7f0e9] text-[#d35f46]">
+                          <SectorIcon size={20} />
+                        </div>
+                        <ArrowUpRight size={17} className="text-[#829891] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#d35f46]" />
+                      </div>
+                      <h3 className="mt-6 font-['Fraunces'] text-2xl font-semibold leading-tight text-[#173d3a] group-hover:text-[#d35f46]">
+                        {sec.title}
+                      </h3>
+                      <p className="mt-2.5 text-sm leading-6 text-[#66817a]">{sec.description}</p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {visibleHomeStats.length > 0 && (
+              <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {visibleHomeStats.map((st: any) => (
+                  <div
+                    key={st.id || st.number || st.label}
+                    className="rounded-2xl border border-[#173d3a]/10 bg-white/75 px-5 py-4"
+                  >
+                    <p className="font-['Fraunces'] text-2xl font-semibold text-[#173d3a]">{st.value}</p>
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wider text-[#d35f46]">{st.label}</p>
+                    {st.detail && <p className="mt-1 text-xs text-[#66817a]">{st.detail}</p>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
         <section id="cara-kerja" className="mx-auto grid max-w-[1240px] gap-14 px-5 py-24 lg:grid-cols-[.8fr_1.2fr] lg:px-8 lg:py-32">
           <div>
-            <SectionLabel>{t("approach.eyebrow", homeCms?.introLabel || "Lebih dari penempatan")}</SectionLabel>
-            <h2 className="mt-6 max-w-md font-['Fraunces'] text-3xl sm:text-5xl lg:text-6xl font-medium leading-[.98] tracking-[-.065em] text-[#173d3a]">
-              {t("approach.title", homeCms?.introTitle || "Kami merawat perjalanan, bukan hanya keberangkatan.")}
+            <SectionLabel>{t("approach.eyebrow", homeCms?.introLabel || "Persiapan Terstruktur")}</SectionLabel>
+            <h2 className="mt-6 max-w-md font-['Fraunces'] text-3xl font-medium leading-[.98] tracking-[-.065em] text-[#173d3a] sm:text-5xl lg:text-6xl">
+              {t("approach.title", homeCms?.introTitle || "Kami mempersiapkan bahasa, etos kerja, dan kesiapan wawancara.")}
             </h2>
             <p className="mt-7 max-w-sm text-[15px] leading-7 text-[#66817a]">
-              {t("approach.text", homeCms?.introText || "Pindah negara untuk Ausbildung, Au Pair, atau Kuliah adalah keputusan besar. Karena itu, kami membuat setiap tahap bisa dipahami, dibicarakan, dan dipersiapkan bersama.")}
+              {t(
+                "approach.text",
+                homeCms?.introText ||
+                  "Pindah ke Jerman untuk Ausbildung, Au Pair, atau Kuliah adalah keputusan besar bagi peserta maupun perusahaan penerima. Karena itu setiap tahap dibuat transparan dan terstruktur."
+              )}
             </p>
-            <button type="button" onClick={() => navTo("layanan")} className="mt-8 inline-flex items-center gap-2 border-b border-[#d35f46] pb-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.16em] text-[#d35f46]">
-              {t("common.see_all_services", "Lihat semua layanan")} <ArrowRight size={14} />
+            <button
+              type="button"
+              onClick={() => navTo("layanan")}
+              className="mt-8 inline-flex items-center gap-2 border-b border-[#d35f46] pb-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.16em] text-[#d35f46]"
+            >
+              {t("common.see_all_services", "Lihat semua program")} <ArrowRight size={14} />
             </button>
           </div>
           <div className="grid gap-0 border-t border-[#173d3a]/20">
-            {processSteps.map((step: any) => {
-              const number = step.number || step[0];
-              const title = step.title || step[1];
-              const text = step.text || step[2];
-              return (
-                <div key={number} className="group grid gap-5 border-b border-[#173d3a]/20 py-6 sm:grid-cols-[58px_1fr] sm:items-start">
-                  <span className="font-mono-ui text-[11px] font-bold text-[#d35f46]">{number}</span>
-                  <div className="grid gap-2 sm:grid-cols-[.58fr_1fr] sm:gap-8">
-                    <h3 className="font-['Fraunces'] text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#173d3a] transition-colors group-hover:text-[#d35f46]">{title}</h3>
-                    <p className="max-w-md text-sm leading-6 text-[#66817a]">{text}</p>
-                  </div>
+            {processSteps.map((step: any) => (
+              <div key={step.number} className="group grid gap-5 border-b border-[#173d3a]/20 py-6 sm:grid-cols-[58px_1fr] sm:items-start">
+                <span className="font-mono-ui text-[11px] font-bold text-[#d35f46]">{step.number}</span>
+                <div className="grid gap-2 sm:grid-cols-[.58fr_1fr] sm:gap-8">
+                  <h3 className="font-['Fraunces'] text-[28px] font-semibold leading-none tracking-[-0.04em] text-[#173d3a] transition-colors group-hover:text-[#d35f46]">
+                    {step.title}
+                  </h3>
+                  <p className="max-w-md text-sm leading-6 text-[#66817a]">{step.text}</p>
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </section>
 
@@ -296,17 +396,17 @@ export default function Landing() {
           <div className="mx-auto max-w-[1240px]">
             <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
               <div>
-                <SectionLabel light>{t("programs.eyebrow", "5 Program Kursus & Jalur Resmi")}</SectionLabel>
-                <h2 className="mt-6 max-w-3xl font-['Fraunces'] text-3xl sm:text-5xl lg:text-7xl font-medium leading-[.94] tracking-[-0.065em]">{t("programs.title", "Yang terencana dengan baik, terasa ringan saat dijalani.")}</h2>
+                <SectionLabel light>{t("programs.eyebrow", "5 Program Kursus & Jalur Ke Jerman")}</SectionLabel>
+                <h2 className="mt-6 max-w-3xl font-['Fraunces'] text-3xl font-medium leading-[.94] tracking-[-0.065em] sm:text-5xl lg:text-7xl">
+                  {t("programs.title", "Terencana dengan matang di Medan, siap beradaptasi di Jerman.")}
+                </h2>
               </div>
-              <p className="max-w-xs text-sm leading-6 text-[#a9c5bb]">{t("programs.subtitle", "Satu lembaga lokal di Medan untuk membimbing langkah Anda dengan percaya diri lintas bahasa, budaya, dan administrasi.")}</p>
+              <p className="max-w-xs text-sm leading-6 text-[#a9c5bb]">
+                {t("programs.subtitle", "Kursus bahasa Jerman di Medan Polonia untuk membangun kompetensi bahasa dan kesiapan budaya kerja.")}
+              </p>
             </div>
             <div className="mt-16 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {serviceCards.map((card: any) => {
-                const number = card.number || "01";
-                const title = card.title;
-                const text = card.text || card.description;
-                const accent = card.accent || "sea";
                 const Icon = typeof card.icon === "function" ? card.icon : UsersRound;
                 const backgrounds: Record<string, string> = {
                   sea: "bg-[#9ccabc] text-[#173d3a]",
@@ -317,14 +417,19 @@ export default function Landing() {
                   sand: "bg-[#e7d1bd] text-[#173d3a]",
                 };
                 return (
-                  <article key={number + title} className={`group flex min-h-[270px] flex-col justify-between rounded-[1.3rem] p-6 transition-transform duration-300 hover:-translate-y-2 ${backgrounds[accent] || backgrounds.sea}`}>
+                  <article
+                    key={card.number + card.title}
+                    className={`group flex min-h-[270px] flex-col justify-between rounded-[1.3rem] p-6 transition-transform duration-300 hover:-translate-y-2 ${backgrounds[card.accent] || backgrounds.sea}`}
+                  >
                     <div className="flex items-start justify-between">
                       <Icon size={25} strokeWidth={1.7} />
-                      <span className="font-mono-ui text-[10px] font-bold opacity-60">{number}</span>
+                      <span className="font-mono-ui text-[10px] font-bold opacity-60">{card.number}</span>
                     </div>
                     <div>
-                      <h3 className="max-w-[240px] font-['Fraunces'] text-[29px] font-semibold leading-[.96] tracking-[-0.045em]">{title}</h3>
-                      <p className="mt-4 max-w-[290px] text-[13px] leading-6 opacity-75">{text}</p>
+                      <h3 className="max-w-[260px] font-['Fraunces'] text-[27px] font-semibold leading-[1.02] tracking-[-0.04em]">
+                        {card.title}
+                      </h3>
+                      <p className="mt-4 max-w-[320px] text-[13px] leading-6 opacity-85">{card.text}</p>
                     </div>
                   </article>
                 );
@@ -340,39 +445,70 @@ export default function Landing() {
             <div className="relative z-10">
               <SectionLabel>{t("portfolio_highlight.eyebrow", "Kesiapan Kandidat")}</SectionLabel>
               <div className="mt-20 max-w-sm">
-                <p className="font-['Fraunces'] text-3xl sm:text-5xl lg:text-6xl font-medium leading-[.93] tracking-[-0.07em] text-[#173d3a]">{t("portfolio_highlight.title", "Kenali orangnya, sebelum bertemu.")}</p>
-                <p className="mt-6 max-w-xs text-sm leading-6 text-[#4f6b64]">{t("portfolio_highlight.description", "Profil peserta yang menyatukan kemampuan bahasa, pemahaman budaya, dan motivasi kerja nyata. Karena keberhasilan dimulai dari kesiapan mental.")}</p>
+                <p className="font-['Fraunces'] text-3xl font-medium leading-[.95] tracking-[-0.06em] text-[#173d3a] sm:text-5xl">
+                  {t("portfolio_highlight.title", "Tinjau profil kandidat sebelum wawancara.")}
+                </p>
+                <p className="mt-6 max-w-xs text-sm leading-6 text-[#4f6b64]">
+                  {t(
+                    "portfolio_highlight.description",
+                    "Profil kandidat menampilkan status sertifikat bahasa vs kelas berjalan secara jujur, latar belakang pendidikan, dan kesiapan wawancara — hanya atas persetujuan peserta."
+                  )}
+                </p>
               </div>
-              <div className="mt-16 flex flex-wrap gap-2">
+              <div className="mt-12 flex flex-wrap gap-2">
                 {[
-                  t("portfolio_highlight.pill_lang", "Level Bahasa B1/B2"),
-                  t("portfolio_highlight.pill_exp", "Praktik & Keahlian"),
-                  t("portfolio_highlight.pill_mot", "Motivasi Kuat"),
-                  t("portfolio_highlight.pill_readiness", "Kesiapan Mental"),
+                  t("portfolio_highlight.pill_lang", "Target Bahasa B1/B2"),
+                  t("portfolio_highlight.pill_exp", "Fokus Bidang"),
+                  t("portfolio_highlight.pill_mot", "Motivasi Terarah"),
+                  t("portfolio_highlight.pill_readiness", "Siap Wawancara Online"),
                 ].map((label) => (
-                  <span key={label} className="rounded-full border border-[#173d3a]/25 px-3 py-1.5 font-mono-ui text-[9px] font-bold uppercase tracking-[0.1em] text-[#315c54]">{label}</span>
+                  <span
+                    key={label}
+                    className="rounded-full border border-[#173d3a]/25 px-3 py-1.5 font-mono-ui text-[9px] font-bold uppercase tracking-[0.1em] text-[#315c54]"
+                  >
+                    {label}
+                  </span>
                 ))}
               </div>
+              <Link
+                href="/kandidaten"
+                className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#173d3a] px-5 py-3 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#f5eee3] transition-colors hover:bg-[#d35f46]"
+              >
+                {t("common.see_portfolio", "Lihat Profil Kandidat")} <ArrowRight size={14} />
+              </Link>
             </div>
           </div>
           <div>
-            <SectionLabel>{t("employer_sec.eyebrow", "Kemitraan & Integritas")}</SectionLabel>
-            <h2 className="mt-6 max-w-lg font-['Fraunces'] text-3xl sm:text-5xl font-medium leading-[.98] tracking-[-0.065em] text-[#173d3a]">{t("employer_sec.title", "Bukan sekadar mengirimkan. Menyiapkan manusia yang siap berkarya.")}</h2>
-            <p className="mt-7 max-w-md text-[15px] leading-7 text-[#66817a]">{t("employer_sec.description", "Kami membekali kandidat dengan bahasa yang baik dan etos kerja Jerman, sehingga proses adaptasi di tempat kerja berlangsung cepat dan harmonis.")}</p>
+            <SectionLabel>{t("employer_sec.eyebrow", "Kerja Sama Perusahaan Jerman")}</SectionLabel>
+            <h2 className="mt-6 max-w-lg font-['Fraunces'] text-3xl font-medium leading-[.98] tracking-[-0.065em] text-[#173d3a] sm:text-5xl">
+              {t("employer_sec.title", "Kandidat yang dipersiapkan secara jujur — tanpa janji kosong.")}
+            </h2>
+            <p className="mt-7 max-w-md text-[15px] leading-7 text-[#66817a]">
+              {t(
+                "employer_sec.description",
+                "Kami membekali peserta di Medan dengan komunikasi bahasa Jerman serta pemahaman budaya kerja sehingga proses wawancara dan adaptasi di perusahaan Anda berjalan lebih lancar."
+              )}
+            </p>
             <div className="mt-9 space-y-4 border-t border-[#173d3a]/20 pt-5">
               {[
-                t("employer_sec.check1", "Kandidat dengan sertifikat bahasa resmi B1 / B2"),
-                t("employer_sec.check2", "Pemahaman budaya kerja Jerman dan kedisiplinan"),
-                t("employer_sec.check3", "Pendampingan kontak berkelanjutan selama masa kontrak"),
+                t("employer_sec.check1", "Transparansi jelas antara sertifikat bahasa resmi & kelas berjalan"),
+                t("employer_sec.check2", "Pelatihan ketepatan waktu, tanggung jawab, dan simulasi wawancara online"),
+                t("employer_sec.check3", "Profil kandidat dipublikasikan hanya berdasarkan persetujuan tertulis"),
               ].map((item) => (
                 <div key={item} className="flex items-center gap-3 text-sm font-semibold text-[#315c54]">
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#e7f0e9] text-[#d35f46]"><Check size={14} strokeWidth={3} /></span>
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#e7f0e9] text-[#d35f46]">
+                    <Check size={14} strokeWidth={3} />
+                  </span>
                   {item}
                 </div>
               ))}
             </div>
-            <Link href="/jakarta#formulir" className="mt-9 inline-flex items-center gap-2 rounded-full border border-[#173d3a] px-5 py-3 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-colors hover:bg-[#173d3a] hover:text-[#f5eee3]" data-testid="link-landing-catalog">
-              {t("employer_sec.cta", "Konsultasi Kemitraan")} <ArrowUpRight size={15} />
+            <Link
+              href="/fuer-unternehmen"
+              className="mt-9 inline-flex items-center gap-2 rounded-full border border-[#173d3a] px-5 py-3 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-colors hover:bg-[#173d3a] hover:text-[#f5eee3]"
+              data-testid="link-landing-catalog"
+            >
+              {t("employer_sec.cta", "Informasi Untuk Perusahaan")} <ArrowUpRight size={15} />
             </Link>
           </div>
         </section>
@@ -380,23 +516,48 @@ export default function Landing() {
         <section className="border-y border-[#173d3a]/15 bg-[#e7f0e9] px-5 py-20 lg:px-8 lg:py-24">
           <div className="mx-auto grid max-w-[1240px] gap-12 lg:grid-cols-[.75fr_1.25fr]">
             <div>
-              <SectionLabel>{t("quote.eyebrow", "Suara Dari Jerman")}</SectionLabel>
+              <SectionLabel>{t("quote.eyebrow", "Filosofi Pendiri")}</SectionLabel>
               <Quote className="mt-8 text-[#d35f46]" size={38} strokeWidth={1.2} />
-              <blockquote className="mt-5 max-w-sm font-['Fraunces'] text-3xl font-medium leading-[1.05] tracking-[-0.045em] text-[#173d3a]">
+              <blockquote className="mt-5 max-w-sm font-['Fraunces'] text-3xl font-medium leading-[1.08] tracking-[-0.045em] text-[#173d3a]">
                 {quoteText}
               </blockquote>
               <p className="mt-6 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#66817a]">{quoteAuthor}</p>
+              <Link
+                href="/ueber-die-gruenderin"
+                className="mt-6 inline-flex items-center gap-2 border-b border-[#173d3a]/40 pb-1 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] hover:border-[#d35f46] hover:text-[#d35f46]"
+              >
+                {t("hero.founder_link", "Profil Pendiri")} <ArrowRight size={13} />
+              </Link>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-[1.3rem] bg-[#f5eee3] p-6 sm:translate-y-8">
-                <ShieldCheck className="text-[#d35f46]" size={24} />
-                <p className="mt-14 font-['Fraunces'] text-3xl font-semibold leading-[.95] tracking-[-0.04em] text-[#173d3a]">{t("quote.box1_title", "Lembaga Berizin Resmi")}</p>
-                <p className="mt-4 text-sm leading-6 text-[#66817a]">{t("quote.box1_text", "Memiliki izin operasional resmi dan terdaftar di Medan dengan kurikulum terstruktur.")}</p>
+                <GraduationCap className="text-[#d35f46]" size={24} />
+                <p className="mt-14 font-['Fraunces'] text-3xl font-semibold leading-[.95] tracking-[-0.04em] text-[#173d3a]">
+                  {t("quote.box1_title", "Persiapan Ujian Diakui")}
+                </p>
+                <p className="mt-4 text-sm leading-6 text-[#66817a]">
+                  {t(
+                    "quote.box1_text",
+                    "Pembelajaran terarah 4 keterampilan bahasa untuk persiapan ujian sertifikasi (Goethe-Zertifikat, telc)."
+                  )}
+                </p>
+                {licenseBadge && (
+                  <p className="mt-4 inline-block rounded-full border border-[#173d3a]/20 bg-white px-3 py-1 font-mono-ui text-[10px] font-bold text-[#173d3a]">
+                    {licenseBadge}
+                  </p>
+                )}
               </div>
               <div className="rounded-[1.3rem] bg-[#d35f46] p-6 text-[#fff8ee]">
                 <Sparkles size={24} />
-                <p className="mt-14 font-['Fraunces'] text-3xl font-semibold leading-[.95] tracking-[-0.04em]">{t("quote.box2_title", "Pengalaman Riil Jerman")}</p>
-                <p className="mt-4 text-sm leading-6 text-[#f7d5c5]">{t("quote.box2_text", "Dibimbing langsung oleh pendiri yang berpengalaman 6 tahun hidup mandiri dan berkarir di Jerman.")}</p>
+                <p className="mt-14 font-['Fraunces'] text-3xl font-semibold leading-[.95] tracking-[-0.04em]">
+                  {t("quote.box2_title", "Pengalaman Nyata di Jerman")}
+                </p>
+                <p className="mt-4 text-sm leading-6 text-[#f7d5c5]">
+                  {t(
+                    "quote.box2_text",
+                    "Dipimpin langsung oleh pendiri lulusan UNIMED yang tinggal 6 tahun dan menyelesaikan Ausbildung tahun 2020 di Jerman."
+                  )}
+                </p>
               </div>
             </div>
           </div>
@@ -404,47 +565,95 @@ export default function Landing() {
 
         <section id="kabar" className="mx-auto max-w-[1240px] px-5 py-24 lg:px-8 lg:py-32">
           <div className="flex items-end justify-between gap-5">
-            <div><SectionLabel>{t("news_sec.eyebrow", "Kabar Terkini")}</SectionLabel><h2 className="mt-5 font-['Fraunces'] text-3xl sm:text-5xl font-medium leading-none tracking-[-0.065em] text-[#173d3a]">{t("news_sec.title", "Catatan dan informasi penting dari Medan ke Jerman.")}</h2></div>
-            <Link href="/berita" className="hidden items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#d35f46] sm:flex">{t("news_sec.see_all", "Buka semua kabar")} <ArrowRight size={15} /></Link>
+            <div>
+              <SectionLabel>{t("news_sec.eyebrow", "Kabar Terkini")}</SectionLabel>
+              <h2 className="mt-5 font-['Fraunces'] text-3xl font-medium leading-none tracking-[-0.065em] text-[#173d3a] sm:text-5xl">
+                {t("news_sec.title", "Catatan dan informasi penting seputar bahasa Jerman & Ausbildung.")}
+              </h2>
+            </div>
+            <Link
+              href="/berita"
+              className="hidden items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#d35f46] sm:flex"
+            >
+              {t("news_sec.see_all", "Buka semua kabar")} <ArrowRight size={15} />
+            </Link>
           </div>
           <div className="mt-12 grid gap-5 lg:grid-cols-3">
-            {newsList.map((update: any) => (
-              <Link key={update.id || update.title} href={`/berita/${update.id || 1}`} className="group block">
-                {update.imageUrl ? (
-                  <div className="relative aspect-[1.24] overflow-hidden rounded-[1.2rem] border-2 border-[#173d3a] bg-[#173d3a]">
-                    <img src={update.imageUrl} alt={update.title} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#173d3a]/60 via-transparent to-transparent" />
-                    <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-[#f5eee3]">
-                      <span className="rounded-full bg-[#173d3a]/80 px-3 py-1.5 font-mono-ui text-[9px] font-bold uppercase tracking-[0.12em] backdrop-blur-sm">{update.category || update.tag || "Kabar"}</span>
-                      <ArrowUpRight className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" size={24} />
+            {newsList.map((update: any) => {
+              const safeImg = getSafeMediaUrl(update.imageUrl);
+              return (
+                <Link key={update.id || update.title} href={`/berita/${update.id || 1}`} className="group block">
+                  {safeImg ? (
+                    <div className="relative aspect-[1.24] overflow-hidden rounded-[1.2rem] border-2 border-[#173d3a] bg-[#173d3a]">
+                      <img
+                        src={safeImg}
+                        alt={update.title}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#173d3a]/60 via-transparent to-transparent" />
+                      <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between text-[#f5eee3]">
+                        <span className="rounded-full bg-[#173d3a]/80 px-3 py-1.5 font-mono-ui text-[9px] font-bold uppercase tracking-[0.12em] backdrop-blur-sm">
+                          {update.category || update.tag || "Kabar"}
+                        </span>
+                        <ArrowUpRight className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" size={24} />
+                      </div>
                     </div>
-                  </div>
-                ) : (
-                  <div className={`relative aspect-[1.24] overflow-hidden rounded-[1.2rem] ${update.tone === "coral" ? "bg-[#d86d50]" : update.tone === "sea" ? "bg-[#9ccabc]" : "bg-[#f4c76b]"}`}>
-                    <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(135deg,transparent_45%,#173d3a_46%,#173d3a_49%,transparent_50%)] [background-size:30px_30px]" />
-                    <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
-                      <span className="rounded-full bg-[#f5eee3]/85 px-3 py-1.5 font-mono-ui text-[9px] font-bold uppercase tracking-[0.12em] text-[#173d3a]">{update.category || update.tag || "Kabar"}</span>
-                      <ArrowUpRight className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" size={24} />
+                  ) : (
+                    <div
+                      className={`relative aspect-[1.24] overflow-hidden rounded-[1.2rem] ${
+                        update.tone === "coral"
+                          ? "bg-[#d86d50]"
+                          : update.tone === "sea"
+                          ? "bg-[#9ccabc]"
+                          : "bg-[#f4c76b]"
+                      }`}
+                    >
+                      <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(135deg,transparent_45%,#173d3a_46%,#173d3a_49%,transparent_50%)] [background-size:30px_30px]" />
+                      <div className="absolute bottom-5 left-5 right-5 flex items-end justify-between">
+                        <span className="rounded-full bg-[#f5eee3]/85 px-3 py-1.5 font-mono-ui text-[9px] font-bold uppercase tracking-[0.12em] text-[#173d3a]">
+                          {update.category || update.tag || "Kabar"}
+                        </span>
+                        <ArrowUpRight className="transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" size={24} />
+                      </div>
                     </div>
+                  )}
+                  <div className="mt-5 flex items-center gap-3 font-mono-ui text-[9px] font-bold uppercase tracking-[0.13em] text-[#829891]">
+                    <CalendarDays size={13} />
+                    {update.date}
                   </div>
-                )}
-                <div className="mt-5 flex items-center gap-3 font-mono-ui text-[9px] font-bold uppercase tracking-[0.13em] text-[#829891]"><CalendarDays size={13} />{update.date}</div>
-                <h3 className="mt-3 max-w-sm font-['Fraunces'] text-2xl font-semibold leading-[1.02] tracking-[-0.04em] text-[#173d3a] transition-colors group-hover:text-[#d35f46]">{update.title}</h3>
-              </Link>
-            ))}
+                  <h3 className="mt-3 max-w-sm font-['Fraunces'] text-2xl font-semibold leading-[1.02] tracking-[-0.04em] text-[#173d3a] transition-colors group-hover:text-[#d35f46]">
+                    {update.title}
+                  </h3>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
         <section className="mx-auto grid max-w-[1240px] gap-16 px-5 pb-24 lg:grid-cols-[.9fr_1.1fr] lg:px-8 lg:pb-32">
-          <div><SectionLabel>{t("faq.eyebrow", "Pertanyaan yang Sering Muncul")}</SectionLabel><h2 className="mt-6 max-w-md font-['Fraunces'] text-3xl sm:text-5xl font-medium leading-[.95] tracking-[-0.065em] text-[#173d3a]">{t("faq.title", "Mari mulai dari apa yang ingin Anda ketahui.")}</h2></div>
+          <div>
+            <SectionLabel>{t("faq.eyebrow", "Pertanyaan yang Sering Muncul")}</SectionLabel>
+            <h2 className="mt-6 max-w-md font-['Fraunces'] text-3xl font-medium leading-[.95] tracking-[-0.065em] text-[#173d3a] sm:text-5xl">
+              {t("faq.title", "Mari mulai dari apa yang ingin Anda ketahui.")}
+            </h2>
+          </div>
           <div className="border-t border-[#173d3a]/20">
             {currentFaqs.map(([question, answer], index) => (
               <div key={question} className="border-b border-[#173d3a]/20">
-                <button type="button" onClick={() => setOpenFaq(openFaq === index ? null : index)} className="flex w-full items-center justify-between gap-5 py-5 text-left">
-                  <span className="font-['Fraunces'] text-xl sm:text-2xl font-semibold tracking-[-0.035em] text-[#173d3a]">{question}</span>
-                  <ChevronDown size={18} className={`shrink-0 text-[#d35f46] transition-transform ${openFaq === index ? "rotate-180" : ""}`} />
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(openFaq === index ? null : index)}
+                  className="flex w-full items-center justify-between gap-5 py-5 text-left"
+                >
+                  <span className="font-['Fraunces'] text-xl font-semibold tracking-[-0.035em] text-[#173d3a] sm:text-2xl">
+                    {question}
+                  </span>
+                  <ChevronDown
+                    size={18}
+                    className={`shrink-0 text-[#d35f46] transition-transform ${openFaq === index ? "rotate-180" : ""}`}
+                  />
                 </button>
-                {openFaq === index && <p className="max-w-xl pb-6 pr-4 sm:pr-10 text-sm leading-6 text-[#66817a]">{answer}</p>}
+                {openFaq === index && <p className="max-w-xl pb-6 pr-4 text-sm leading-6 text-[#66817a] sm:pr-10">{answer}</p>}
               </div>
             ))}
           </div>
@@ -455,11 +664,27 @@ export default function Landing() {
           <div className="absolute -bottom-28 right-[28%] h-56 w-56 rounded-full border-[28px] border-[#173d3a]/15" />
           <div className="relative z-10 max-w-2xl">
             <SectionLabel light>{t("cta_banner.eyebrow", "Langkah Berikutnya")}</SectionLabel>
-            <h2 className="mt-6 font-['Fraunces'] text-3xl sm:text-5xl lg:text-7xl font-medium leading-[.94] tracking-[-0.065em]">{ctaTitle}</h2>
+            <h2 className="mt-6 font-['Fraunces'] text-3xl font-medium leading-[.94] tracking-[-0.065em] sm:text-5xl lg:text-7xl">
+              {ctaTitle}
+            </h2>
             <p className="mt-6 max-w-lg text-[15px] leading-7 text-[#f9d6c9]">{ctaSubtitle}</p>
-            <a href={ctaButtonHref} target="_blank" rel="noreferrer" className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#f5eee3] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-transform hover:-translate-y-1" data-testid="link-landing-contact">
-              {ctaButtonText} <ArrowUpRight size={16} />
-            </a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a
+                href={ctaButtonHref}
+                target={isExternalHref(ctaButtonHref) ? "_blank" : undefined}
+                rel={isExternalHref(ctaButtonHref) ? "noreferrer" : undefined}
+                className="inline-flex items-center gap-3 rounded-full bg-[#f5eee3] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-transform hover:-translate-y-1"
+                data-testid="link-landing-contact"
+              >
+                {ctaButtonText} <ArrowUpRight size={16} />
+              </a>
+              <Link
+                href="/fuer-unternehmen"
+                className="inline-flex items-center gap-2 rounded-full border border-[#fff8ee]/40 px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#fff8ee] transition-colors hover:bg-[#fff8ee]/10"
+              >
+                {t("hero.cta_b2b", "Untuk Perusahaan")} <ArrowRight size={15} />
+              </Link>
+            </div>
           </div>
         </section>
       </main>

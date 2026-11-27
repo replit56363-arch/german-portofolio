@@ -11,6 +11,7 @@ import {
   Copy,
 } from "lucide-react";
 import { useLanguage } from "@/lib/language-context";
+import { useCmsSection } from "@/lib/use-cms";
 
 export const CONTACT_INFO = {
   name: "ICH LIEBE DEUTSCH MEDAN",
@@ -26,7 +27,19 @@ export function FloatingWhatsApp() {
   const [isOpen, setIsOpen] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
   const { language } = useLanguage();
+  const { data: footerCms } = useCmsSection("footer");
   const panelRef = useRef<HTMLDivElement>(null);
+
+  const contactName = footerCms?.brandName || CONTACT_INFO.name;
+  const phoneDisplay = footerCms?.contactPhone || CONTACT_INFO.phoneDisplay;
+  const phoneDigits = phoneDisplay.replace(/[^0-9+]/g, "");
+  const waHref = phoneDigits.startsWith("0")
+    ? `https://wa.me/62${phoneDigits.slice(1)}`
+    : phoneDigits
+      ? `https://wa.me/${phoneDigits.replace(/^\+/, "")}`
+      : CONTACT_INFO.whatsappUrl;
+  const contactEmail = footerCms?.contactEmail || CONTACT_INFO.email;
+  const contactAddress = footerCms?.addressJakarta || CONTACT_INFO.address;
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -43,7 +56,7 @@ export function FloatingWhatsApp() {
   }, [isOpen]);
 
   const copyToClipboard = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
+    navigator.clipboard?.writeText(text).catch(() => {});
     setCopied(label);
     setTimeout(() => setCopied(null), 2500);
   };
@@ -52,11 +65,11 @@ export function FloatingWhatsApp() {
     chatWa: language === "de" ? "Per WhatsApp schreiben" : language === "en" ? "Chat on WhatsApp" : "Chat via WhatsApp",
     callUs: language === "de" ? "Direkt anrufen" : language === "en" ? "Call Directly" : "Telepon Langsung",
     emailUs: language === "de" ? "E-Mail senden" : language === "en" ? "Send an Email" : "Kirim Email",
-    officeLoc: language === "de" ? "Standort & Adresse" : language === "en" ? "Office Address" : "Alamat Resmi Lembaga",
-    quickHelp: language === "de" ? "Schnelle Beratung" : language === "en" ? "Quick Consultation" : "Konsultasi & Informasi",
-    statusText: language === "de" ? "Online · Antwortet schnell" : language === "en" ? "Online · Quick Response" : "Online · Respon Cepat",
-    tooltip: language === "de" ? "WhatsApp Beratung: 082127324453" : language === "en" ? "WhatsApp Contact: 082127324453" : "Hubungi Kami via WhatsApp: 082127324453",
-    tagline: language === "de" ? "Lembaga Kursus Bahasa Jerman Resmi" : language === "en" ? "Registered German Language Institute" : "Lembaga Kursus Bahasa Jerman Terdaftar",
+    officeLoc: language === "de" ? "Standort & Adresse" : language === "en" ? "Office Address" : "Alamat Lembaga",
+    statusText: language === "de" ? "Medan Polonia · Antwortet zeitnah" : language === "en" ? "Medan Polonia · Responsive Support" : "Medan Polonia · Respon Cepat",
+    tooltip: language === "de" ? `WhatsApp Kontakt: ${phoneDisplay}` : language === "en" ? `WhatsApp Contact: ${phoneDisplay}` : `Hubungi via WhatsApp: ${phoneDisplay}`,
+    tagline: language === "de" ? "Deutschkursinstitut in Medan" : language === "en" ? "German Language Institute · Medan" : "Lembaga Kursus Bahasa Jerman · Medan",
+    hours: language === "de" ? "Mo – Sa: 08:30 – 17:00 Uhr WIB" : language === "en" ? "Mon – Sat: 08:30 – 17:00 WIB" : CONTACT_INFO.operatingHours,
   };
 
   return (
@@ -64,27 +77,21 @@ export function FloatingWhatsApp() {
       ref={panelRef}
       className="fixed bottom-5 right-5 z-50 flex flex-col items-end print:hidden"
     >
-      {/* Popover Contact Panel */}
       {isOpen && (
         <div
           role="dialog"
           aria-label="Kontak ICH LIEBE DEUTSCH MEDAN"
           className="mb-3 w-[92vw] max-w-[360px] overflow-hidden rounded-2xl border-2 border-[#173d3a] bg-[#fffaf2] shadow-[7px_7px_0_#173d3a] animate-in fade-in slide-in-from-bottom-3 duration-200"
         >
-          {/* Header Card */}
           <div className="bg-[#173d3a] p-4 text-[#fff8ee]">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-[#25d366] text-white shadow-sm">
                   <MessageCircle size={22} className="fill-white" />
-                  <span className="absolute -bottom-0.5 -right-0.5 flex h-3 w-3">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex h-3 w-3 rounded-full bg-emerald-500 border-2 border-[#173d3a]" />
-                  </span>
                 </div>
                 <div>
                   <h3 className="font-['Fraunces'] text-base font-semibold leading-tight text-[#fff8ee]">
-                    {CONTACT_INFO.name}
+                    {contactName}
                   </h3>
                   <p className="font-mono-ui text-[9px] uppercase tracking-[0.14em] text-[#a9d5c8]">
                     {labels.tagline}
@@ -106,13 +113,11 @@ export function FloatingWhatsApp() {
             </div>
           </div>
 
-          {/* Body Options */}
           <div className="p-4 space-y-2.5">
-            {/* WhatsApp Direct */}
             <a
-              href={CONTACT_INFO.whatsappUrl}
+              href={waHref}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="group flex items-center justify-between rounded-xl border border-[#25d366]/40 bg-[#e8f8ee] p-3 text-[#0d4d23] transition-all hover:-translate-y-0.5 hover:border-[#25d366] hover:bg-[#d5f3df] hover:shadow-xs"
             >
               <div className="flex items-center gap-3">
@@ -124,16 +129,15 @@ export function FloatingWhatsApp() {
                     {labels.chatWa}
                   </div>
                   <div className="text-sm font-bold text-[#0d4d23]">
-                    {CONTACT_INFO.phoneDisplay}
+                    {phoneDisplay}
                   </div>
                 </div>
               </div>
               <ArrowUpRight size={16} className="text-[#1b7a3a] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
-            {/* Direct Call */}
             <a
-              href={`tel:${CONTACT_INFO.phoneRaw}`}
+              href={`tel:${phoneDigits || CONTACT_INFO.phoneRaw}`}
               className="group flex items-center justify-between rounded-xl border border-[#173d3a]/15 bg-white p-3 text-[#173d3a] transition-all hover:-translate-y-0.5 hover:border-[#d35f46] hover:bg-[#fff9f6] hover:shadow-xs"
             >
               <div className="flex items-center gap-3">
@@ -145,16 +149,15 @@ export function FloatingWhatsApp() {
                     {labels.callUs}
                   </div>
                   <div className="text-sm font-bold text-[#173d3a]">
-                    {CONTACT_INFO.phoneDisplay}
+                    {phoneDisplay}
                   </div>
                 </div>
               </div>
               <ArrowUpRight size={16} className="text-[#718b84] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
-            {/* Email */}
             <a
-              href={`mailto:${CONTACT_INFO.email}?subject=Konsultasi%20Program%20ICH%20LIEBE%20DEUTSCH%20MEDAN`}
+              href={`mailto:${contactEmail}?subject=Anfrage%20ICH%20LIEBE%20DEUTSCH%20MEDAN`}
               className="group flex items-center justify-between rounded-xl border border-[#173d3a]/15 bg-white p-3 text-[#173d3a] transition-all hover:-translate-y-0.5 hover:border-[#d35f46] hover:bg-[#fff9f6] hover:shadow-xs"
             >
               <div className="flex items-center gap-3">
@@ -166,14 +169,13 @@ export function FloatingWhatsApp() {
                     {labels.emailUs}
                   </div>
                   <div className="text-xs font-bold text-[#173d3a] truncate">
-                    {CONTACT_INFO.email}
+                    {contactEmail}
                   </div>
                 </div>
               </div>
               <ArrowUpRight size={16} className="text-[#718b84] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </a>
 
-            {/* Address Box */}
             <div className="rounded-xl border border-[#173d3a]/15 bg-[#f0f5f2] p-3 text-[#173d3a]">
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-start gap-2.5">
@@ -183,16 +185,16 @@ export function FloatingWhatsApp() {
                       {labels.officeLoc}
                     </div>
                     <p className="mt-0.5 text-xs leading-relaxed text-[#173d3a] font-medium">
-                      {CONTACT_INFO.address}
+                      {contactAddress}
                     </p>
                     <p className="mt-1 text-[10px] text-[#6b867e]">
-                      {CONTACT_INFO.operatingHours}
+                      {labels.hours}
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  onClick={() => copyToClipboard(CONTACT_INFO.address, "alamat")}
+                  onClick={() => copyToClipboard(contactAddress, "alamat")}
                   aria-label="Salin alamat"
                   className="rounded-lg p-1 text-[#6b867e] hover:bg-white hover:text-[#173d3a] transition-colors"
                 >
@@ -204,7 +206,6 @@ export function FloatingWhatsApp() {
         </div>
       )}
 
-      {/* Floating Toggle Button */}
       <div className="flex items-center gap-2">
         {!isOpen && (
           <button
@@ -213,7 +214,7 @@ export function FloatingWhatsApp() {
             className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#173d3a]/20 bg-white/95 px-3.5 py-2 font-mono-ui text-[11px] font-bold text-[#173d3a] shadow-[0_4px_12px_rgba(23,61,58,0.15)] transition-all hover:bg-white hover:text-[#d35f46] hover:shadow-md"
           >
             <span className="flex h-2 w-2 rounded-full bg-emerald-500" />
-            <span>WhatsApp: {CONTACT_INFO.phoneDisplay}</span>
+            <span>WhatsApp: {phoneDisplay}</span>
           </button>
         )}
 
@@ -225,10 +226,6 @@ export function FloatingWhatsApp() {
           title={labels.tooltip}
           className="group relative flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#173d3a] bg-[#25d366] text-white shadow-[4px_5px_0_#173d3a] transition-all hover:-translate-y-1 hover:bg-[#20ba5a] hover:shadow-[6px_7px_0_#173d3a] active:translate-y-0 active:shadow-[2px_2px_0_#173d3a] focus:outline-none"
         >
-          <span className="absolute -top-1 -right-1 flex h-4 w-4">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-300 opacity-75" />
-            <span className="relative inline-flex h-4 w-4 rounded-full bg-emerald-400 border-2 border-white" />
-          </span>
           {isOpen ? (
             <X size={24} className="text-white" />
           ) : (

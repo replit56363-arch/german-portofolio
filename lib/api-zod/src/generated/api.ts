@@ -20,9 +20,6 @@ export const HealthCheckResponse = zod.object({
 /**
  * @summary Sign in as an admin
  */
-
-
-
 export const LoginBody = zod.object({
   "email": zod.email(),
   "password": zod.string().min(1)
@@ -53,43 +50,72 @@ export const GetCurrentAdminResponse = zod.object({
 })
 
 
-/**
- * @summary List student portfolios
- */
-export const ListStudentsQueryParams = zod.object({
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']).optional(),
-  "status": zod.enum(['training', 'ready', 'placed']).optional(),
-  "cohort": zod.coerce.string().optional(),
-  "search": zod.coerce.string().optional()
-})
+const studentStatusEnum = zod.enum(['training', 'in_progress', 'ready', 'placed']);
+const studentLevelEnum = zod.enum(['A1', 'A2', 'B1', 'B2']);
+const ausbildungFieldEnum = zod.enum(['Pflege', 'Hotel und Gastronomie', 'Logistik', 'Andere']);
 
-export const ListStudentsResponseItem = zod.object({
+const StudentResponseSchema = zod.object({
   "id": zod.int(),
   "name": zod.string(),
   "initials": zod.string(),
   "email": zod.string(),
   "phone": zod.string().nullish(),
   "photoUrl": zod.string().nullable(),
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "status": zod.enum(['training', 'ready', 'placed']),
+  "level": studentLevelEnum,
+  "status": studentStatusEnum,
   "cohort": zod.string(),
   "joinedAt": zod.coerce.date(),
   "bio": zod.string().nullish(),
   "speakingVideoUrl": zod.string().nullish(),
   "certificateName": zod.string().nullish(),
   "certificateUrl": zod.string().nullish(),
+  "ausbildungField": zod.string().nullish(),
+  "desiredProfession": zod.string().nullish(),
+  "certificateType": zod.string().nullish(),
+  "certificateLevel": zod.string().nullish(),
+  "certificateDate": zod.string().nullish(),
+  "hasOfficialCertificate": zod.boolean().optional(),
+  "schoolDegree": zod.string().nullish(),
+  "schoolGraduationYear": zod.string().nullish(),
+  "experienceNotes": zod.string().nullish(),
+  "strengths": zod.string().nullish(),
+  "motivation": zod.string().nullish(),
+  "desiredStart": zod.string().nullish(),
+  "onlineInterviewAvailable": zod.boolean().optional(),
+  "documentsStatus": zod.string().nullish(),
+  "visaStatus": zod.string().nullish(),
+  "publicConsent": zod.boolean().optional(),
+  "publicConsentDate": zod.string().nullish(),
+  "publicDisplayName": zod.string().nullish(),
+  "publicCode": zod.string().nullish(),
+  "videoPublic": zod.boolean().optional(),
+  "documentsPublic": zod.boolean().optional(),
   "levelHistory": zod.array(zod.object({
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "completedAt": zod.coerce.date(),
-  "score": zod.int().nullish()
-})),
+    "level": studentLevelEnum,
+    "completedAt": zod.coerce.date(),
+    "score": zod.int().nullish()
+  })),
   "placement": zod.union([zod.object({
-  "country": zod.string(),
-  "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
-  "company": zod.string().optional(),
-  "placedAt": zod.coerce.date()
-}),zod.null()]).optional()
+    "country": zod.string(),
+    "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
+    "company": zod.string().optional(),
+    "placedAt": zod.coerce.date()
+  }), zod.null()]).optional()
+});
+
+/**
+ * @summary List student portfolios
+ */
+export const ListStudentsQueryParams = zod.object({
+  "level": studentLevelEnum.optional(),
+  "status": studentStatusEnum.optional(),
+  "cohort": zod.coerce.string().optional(),
+  "search": zod.coerce.string().optional(),
+  "ausbildungField": zod.coerce.string().optional(),
+  "publicConsent": zod.coerce.string().optional(),
 })
+
+export const ListStudentsResponseItem = StudentResponseSchema;
 export const ListStudentsResponse = zod.array(ListStudentsResponseItem)
 
 
@@ -98,56 +124,49 @@ export const ListStudentsResponse = zod.array(ListStudentsResponseItem)
  */
 export const createStudentBodyNameMin = 2;
 
-
-
 export const CreateStudentBody = zod.object({
   "name": zod.string().min(createStudentBodyNameMin),
   "email": zod.email(),
   "phone": zod.string().optional(),
   "photoUrl": zod.string().optional(),
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "status": zod.enum(['training', 'ready', 'placed']),
+  "level": studentLevelEnum,
+  "status": studentStatusEnum,
   "cohort": zod.string(),
   "joinedAt": zod.coerce.date(),
   "bio": zod.string().optional(),
   "speakingVideoUrl": zod.string().optional(),
   "certificateName": zod.string().optional(),
   "certificateUrl": zod.string().optional(),
+  "ausbildungField": ausbildungFieldEnum.optional(),
+  "desiredProfession": zod.string().optional(),
+  "certificateType": zod.string().optional(),
+  "certificateLevel": zod.string().optional(),
+  "certificateDate": zod.string().optional(),
+  "hasOfficialCertificate": zod.boolean().optional(),
+  "schoolDegree": zod.string().optional(),
+  "schoolGraduationYear": zod.string().optional(),
+  "experienceNotes": zod.string().optional(),
+  "strengths": zod.string().optional(),
+  "motivation": zod.string().optional(),
+  "desiredStart": zod.string().optional(),
+  "onlineInterviewAvailable": zod.boolean().optional(),
+  "documentsStatus": zod.string().optional(),
+  "visaStatus": zod.string().optional(),
+  "publicConsent": zod.boolean().optional(),
+  "publicConsentDate": zod.string().optional(),
+  "publicDisplayName": zod.string().optional(),
+  "publicCode": zod.string().optional(),
+  "videoPublic": zod.boolean().optional(),
+  "documentsPublic": zod.boolean().optional(),
   "placement": zod.object({
-  "country": zod.string(),
-  "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
-  "company": zod.string().optional(),
-  "placedAt": zod.coerce.date()
-}).optional()
+    "country": zod.string(),
+    "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
+    "company": zod.string().optional(),
+    "placedAt": zod.coerce.date()
+  }).optional()
 })
 
-export const CreateStudentResponse = zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "initials": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string().nullish(),
-  "photoUrl": zod.string().nullable(),
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "status": zod.enum(['training', 'ready', 'placed']),
-  "cohort": zod.string(),
-  "joinedAt": zod.coerce.date(),
-  "bio": zod.string().nullish(),
-  "speakingVideoUrl": zod.string().nullish(),
-  "certificateName": zod.string().nullish(),
-  "certificateUrl": zod.string().nullish(),
-  "levelHistory": zod.array(zod.object({
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "completedAt": zod.coerce.date(),
-  "score": zod.int().nullish()
-})),
-  "placement": zod.union([zod.object({
-  "country": zod.string(),
-  "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
-  "company": zod.string().optional(),
-  "placedAt": zod.coerce.date()
-}),zod.null()]).optional()
-})
+export const CreateStudentResponse = StudentResponseSchema;
 
 
 /**
@@ -157,33 +176,7 @@ export const GetStudentParams = zod.object({
   "id": zod.coerce.number().int()
 })
 
-export const GetStudentResponse = zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "initials": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string().nullish(),
-  "photoUrl": zod.string().nullable(),
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "status": zod.enum(['training', 'ready', 'placed']),
-  "cohort": zod.string(),
-  "joinedAt": zod.coerce.date(),
-  "bio": zod.string().nullish(),
-  "speakingVideoUrl": zod.string().nullish(),
-  "certificateName": zod.string().nullish(),
-  "certificateUrl": zod.string().nullish(),
-  "levelHistory": zod.array(zod.object({
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "completedAt": zod.coerce.date(),
-  "score": zod.int().nullish()
-})),
-  "placement": zod.union([zod.object({
-  "country": zod.string(),
-  "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
-  "company": zod.string().optional(),
-  "placedAt": zod.coerce.date()
-}),zod.null()]).optional()
-})
+export const GetStudentResponse = StudentResponseSchema;
 
 
 /**
@@ -195,56 +188,49 @@ export const UpdateStudentParams = zod.object({
 
 export const updateStudentBodyNameMin = 2;
 
-
-
 export const UpdateStudentBody = zod.object({
   "name": zod.string().min(updateStudentBodyNameMin).optional(),
   "email": zod.email().optional(),
   "phone": zod.string().optional(),
   "photoUrl": zod.string().optional(),
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']).optional(),
-  "status": zod.enum(['training', 'ready', 'placed']).optional(),
+  "level": studentLevelEnum.optional(),
+  "status": studentStatusEnum.optional(),
   "cohort": zod.string().optional(),
   "joinedAt": zod.coerce.date().optional(),
   "bio": zod.string().optional(),
   "speakingVideoUrl": zod.string().optional(),
   "certificateName": zod.string().optional(),
   "certificateUrl": zod.string().optional(),
+  "ausbildungField": zod.string().optional(),
+  "desiredProfession": zod.string().optional(),
+  "certificateType": zod.string().optional(),
+  "certificateLevel": zod.string().optional(),
+  "certificateDate": zod.string().optional(),
+  "hasOfficialCertificate": zod.boolean().optional(),
+  "schoolDegree": zod.string().optional(),
+  "schoolGraduationYear": zod.string().optional(),
+  "experienceNotes": zod.string().optional(),
+  "strengths": zod.string().optional(),
+  "motivation": zod.string().optional(),
+  "desiredStart": zod.string().optional(),
+  "onlineInterviewAvailable": zod.boolean().optional(),
+  "documentsStatus": zod.string().optional(),
+  "visaStatus": zod.string().optional(),
+  "publicConsent": zod.boolean().optional(),
+  "publicConsentDate": zod.string().optional(),
+  "publicDisplayName": zod.string().optional(),
+  "publicCode": zod.string().optional(),
+  "videoPublic": zod.boolean().optional(),
+  "documentsPublic": zod.boolean().optional(),
   "placement": zod.object({
-  "country": zod.string(),
-  "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
-  "company": zod.string().optional(),
-  "placedAt": zod.coerce.date()
-}).optional()
+    "country": zod.string(),
+    "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
+    "company": zod.string().optional(),
+    "placedAt": zod.coerce.date()
+  }).optional()
 })
 
-export const UpdateStudentResponse = zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "initials": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string().nullish(),
-  "photoUrl": zod.string().nullable(),
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "status": zod.enum(['training', 'ready', 'placed']),
-  "cohort": zod.string(),
-  "joinedAt": zod.coerce.date(),
-  "bio": zod.string().nullish(),
-  "speakingVideoUrl": zod.string().nullish(),
-  "certificateName": zod.string().nullish(),
-  "certificateUrl": zod.string().nullish(),
-  "levelHistory": zod.array(zod.object({
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "completedAt": zod.coerce.date(),
-  "score": zod.int().nullish()
-})),
-  "placement": zod.union([zod.object({
-  "country": zod.string(),
-  "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
-  "company": zod.string().optional(),
-  "placedAt": zod.coerce.date()
-}),zod.null()]).optional()
-})
+export const UpdateStudentResponse = StudentResponseSchema;
 
 
 /**
@@ -263,44 +249,38 @@ export const DeleteStudentResponse = zod.void()
 export const GetDashboardSummaryResponse = zod.object({
   "totalStudents": zod.int(),
   "readyToPlace": zod.int(),
+  "readyPublicConsent": zod.int().optional(),
   "placedStudents": zod.int(),
   "placementRate": zod.number(),
   "byLevel": zod.array(zod.object({
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "count": zod.int()
-})),
+    "level": studentLevelEnum,
+    "count": zod.int()
+  })),
   "byPeriod": zod.array(zod.object({
-  "period": zod.string(),
-  "total": zod.int(),
-  "placed": zod.int()
-})),
-  "recentStudents": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "initials": zod.string(),
-  "email": zod.string(),
-  "phone": zod.string().nullish(),
-  "photoUrl": zod.string().nullable(),
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "status": zod.enum(['training', 'ready', 'placed']),
-  "cohort": zod.string(),
-  "joinedAt": zod.coerce.date(),
-  "bio": zod.string().nullish(),
-  "speakingVideoUrl": zod.string().nullish(),
-  "certificateName": zod.string().nullish(),
-  "certificateUrl": zod.string().nullish(),
-  "levelHistory": zod.array(zod.object({
-  "level": zod.enum(['A1', 'A2', 'B1', 'B2']),
-  "completedAt": zod.coerce.date(),
-  "score": zod.int().nullish()
-})),
-  "placement": zod.union([zod.object({
-  "country": zod.string(),
-  "program": zod.enum(['Ausbildung', 'Arbeit', 'Praktikum']),
-  "company": zod.string().optional(),
-  "placedAt": zod.coerce.date()
-}),zod.null()]).optional()
-}))
+    "period": zod.string(),
+    "total": zod.int(),
+    "placed": zod.int()
+  })),
+  "recentStudents": zod.array(StudentResponseSchema)
+})
+
+
+/**
+ * @summary B2B employer inquiries
+ */
+export const CreateInquiryBody = zod.object({
+  "companyName": zod.string().trim().min(2),
+  "contactPerson": zod.string().trim().min(2),
+  "email": zod.string().trim().email(),
+  "phone": zod.string().trim().optional(),
+  "ausbildungField": zod.string().trim().min(2),
+  "candidateCode": zod.string().trim().optional(),
+  "message": zod.string().trim().min(5),
+  "privacyAccepted": zod.literal(true),
+})
+
+export const UpdateInquiryBody = zod.object({
+  "status": zod.enum(['new', 'contacted', 'archived'])
 })
 
 
@@ -333,25 +313,6 @@ export const GetSiteContentResponse = zod.object({
 /**
  * @summary Update editable landing page content
  */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 export const UpdateSiteContentBody = zod.object({
   "eyebrow": zod.string().min(1).optional(),
   "title": zod.string().min(1).optional(),
@@ -393,5 +354,3 @@ export const UpdateSiteContentResponse = zod.object({
   "trustText": zod.string(),
   "updatedAt": zod.coerce.date()
 })
-
-

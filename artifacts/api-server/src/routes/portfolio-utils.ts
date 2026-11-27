@@ -142,12 +142,103 @@ export function initials(name: string) {
     .join("");
 }
 
+export function sanitizeSafeUrl(value: unknown, allowImageData = false): string | null {
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("/")) return trimmed;
+  if (allowImageData && /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,/i.test(trimmed)) {
+    return trimmed;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+      return trimmed;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function serializeStudent(student: Record<string, unknown>) {
+  const id = Number(student.id ?? 0);
+  const name = String(student.name ?? "");
   return {
     ...student,
-    initials: initials(String(student.name ?? "")),
+    initials: initials(name),
+    ausbildungField: student.ausbildungField ?? null,
+    desiredProfession: student.desiredProfession ?? null,
+    certificateType: student.certificateType ?? null,
+    certificateLevel: student.certificateLevel ?? null,
+    certificateDate: student.certificateDate ?? null,
+    hasOfficialCertificate: Boolean(student.hasOfficialCertificate),
+    schoolDegree: student.schoolDegree ?? null,
+    schoolGraduationYear: student.schoolGraduationYear ?? null,
+    experienceNotes: student.experienceNotes ?? null,
+    strengths: student.strengths ?? null,
+    motivation: student.motivation ?? null,
+    desiredStart: student.desiredStart ?? null,
+    onlineInterviewAvailable: Boolean(student.onlineInterviewAvailable),
+    documentsStatus: student.documentsStatus ?? null,
+    visaStatus: student.visaStatus ?? null,
+    publicConsent: Boolean(student.publicConsent),
+    publicConsentDate: student.publicConsentDate ?? null,
+    publicDisplayName: student.publicDisplayName ?? null,
+    publicCode: student.publicCode ?? (id ? `ILD-${String(id).padStart(3, "0")}` : null),
+    videoPublic: Boolean(student.videoPublic),
+    documentsPublic: Boolean(student.documentsPublic),
     levelHistory: student.levelHistory ?? [],
     placement: student.placement ?? null,
+  };
+}
+
+export function serializePublicStudent(student: Record<string, unknown>) {
+  const id = Number(student.id ?? 0);
+  const name = String(student.name ?? "");
+  const code = String(student.publicCode || (id ? `ILD-${String(id).padStart(3, "0")}` : "ILD-000"));
+  const displayNameRaw = typeof student.publicDisplayName === "string" ? student.publicDisplayName.trim() : "";
+  const displayName = displayNameRaw || code;
+  const videoPublic = Boolean(student.videoPublic);
+  const documentsPublic = Boolean(student.documentsPublic);
+  const rawPlacement = student.placement as Record<string, unknown> | null | undefined;
+
+  return {
+    id,
+    publicCode: code,
+    displayName,
+    initials: initials(displayNameRaw || name) || "KD",
+    photoUrl: sanitizeSafeUrl(student.photoUrl, true),
+    level: String(student.level ?? "A1"),
+    status: String(student.status ?? "in_progress"),
+    cohort: String(student.cohort ?? ""),
+    ausbildungField: (student.ausbildungField as string | null) ?? null,
+    desiredProfession: (student.desiredProfession as string | null) ?? null,
+    certificateType: (student.certificateType as string | null) ?? null,
+    certificateLevel: (student.certificateLevel as string | null) ?? null,
+    certificateDate: (student.certificateDate as string | null) ?? null,
+    hasOfficialCertificate: Boolean(student.hasOfficialCertificate),
+    schoolDegree: (student.schoolDegree as string | null) ?? null,
+    schoolGraduationYear: (student.schoolGraduationYear as string | null) ?? null,
+    experienceNotes: (student.experienceNotes as string | null) ?? null,
+    strengths: (student.strengths as string | null) ?? null,
+    motivation: (student.motivation as string | null) ?? null,
+    desiredStart: (student.desiredStart as string | null) ?? null,
+    onlineInterviewAvailable: Boolean(student.onlineInterviewAvailable),
+    documentsStatus: (student.documentsStatus as string | null) ?? null,
+    visaStatus: (student.visaStatus as string | null) ?? null,
+    bio: (student.bio as string | null) ?? null,
+    speakingVideoUrl: videoPublic ? sanitizeSafeUrl(student.speakingVideoUrl, false) : null,
+    certificateName: (student.certificateName as string | null) ?? null,
+    certificateUrl: documentsPublic ? sanitizeSafeUrl(student.certificateUrl, false) : null,
+    levelHistory: Array.isArray(student.levelHistory) ? student.levelHistory : [],
+    placement: rawPlacement
+      ? {
+          country: String(rawPlacement.country ?? "Deutschland"),
+          program: String(rawPlacement.program ?? "Ausbildung"),
+          placedAt: String(rawPlacement.placedAt ?? ""),
+        }
+      : null,
   };
 }
 

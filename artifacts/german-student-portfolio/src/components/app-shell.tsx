@@ -25,26 +25,32 @@ import {
   ChevronRight,
   ExternalLink,
   SlidersHorizontal,
+  Inbox,
+  Award,
+  Scale,
 } from "lucide-react";
 
 const mainNavigation = [
   { href: "/dashboard", label: "Übersicht (Dashboard)", icon: LayoutDashboard },
   { href: "/students", label: "Studierende (Katalog)", icon: Users, badge: "KATALOG" },
+  { href: "/admin/inquiries", label: "Anfragen Perusahaan", icon: Inbox, badge: "B2B" },
 ];
 
 const cmsNavigation = [
   { href: "/admin/cms", label: "Pusat CMS (Overview)", icon: Layers, isHub: true },
   { href: "/admin/cms/home", label: "Halaman Utama", icon: Home },
-  { href: "/admin/cms/students", label: "Data Siswa", icon: Users },
+  { href: "/admin/cms/partner", label: "Untuk Perusahaan (B2B)", icon: UserCheck },
+  { href: "/admin/cms/founder", label: "Profil Pendiri", icon: Award },
+  { href: "/admin/cms/students", label: "Kandidat Publik", icon: Users },
   { href: "/admin/cms/alumni", label: "Foto Alumni", icon: Trophy },
   { href: "/admin/cms/classrooms", label: "Ruangan Kelas", icon: Layers },
   { href: "/admin/cms/news", label: "Halaman Berita", icon: Newspaper },
-  { href: "/admin/cms/media", label: "Halaman Media & TV", icon: Tv },
-  { href: "/admin/cms/services", label: "Halaman Layanan", icon: Briefcase },
+  { href: "/admin/cms/media", label: "Halaman Media & Video", icon: Tv },
+  { href: "/admin/cms/services", label: "Program Kursus", icon: Briefcase },
   { href: "/admin/cms/medan", label: "Halaman Medan", icon: MapPin },
   { href: "/admin/cms/references", label: "Halaman Referensi", icon: Trophy },
-  { href: "/admin/cms/placements", label: "Penempatan Berhasil", icon: CheckCircle2 },
-  { href: "/admin/cms/partner", label: "Halaman Partner (AG)", icon: UserCheck },
+  { href: "/admin/cms/placements", label: "Tahapan Persiapan", icon: CheckCircle2 },
+  { href: "/admin/cms/legal", label: "Legal (Impressum/Privacy)", icon: Scale },
   { href: "/admin/cms/logos", label: "Logo Slider (Partner)", icon: SlidersHorizontal },
   { href: "/admin/cms/navbar", label: "Navbar Header", icon: Compass },
   { href: "/admin/cms/footer", label: "Footer", icon: LayoutTemplate },
@@ -56,14 +62,14 @@ export function AppMark({ compact = false }: { compact?: boolean }) {
       <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-[#3f6388] bg-[#ffffff] p-0.5 shadow-md">
         <img
           src="/logo.png"
-          alt="Lernpfad Logo"
+          alt="ICH LIEBE DEUTSCH MEDAN"
           className="h-full w-full object-contain rounded-lg"
         />
       </div>
       {!compact && (
         <div>
-          <p className="text-[15px] font-bold leading-none tracking-[-.02em] text-[#f5f9ff]">Lernpfad</p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[.18em] text-[#8da7c8]">Portfolio Office</p>
+          <p className="text-[14px] font-bold leading-none tracking-[-.02em] text-[#f5f9ff]">ICH LIEBE DEUTSCH</p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-[.16em] text-[#8da7c8]">Admin & CMS Office</p>
         </div>
       )}
     </div>

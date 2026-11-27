@@ -1,6 +1,13 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowLeft, Check, LoaderCircle, User, Award } from "lucide-react";
-import type { PlacementProgram, Student, StudentInputLevel, StudentInputStatus, StudentInput } from "@workspace/api-client-react";
+import { ArrowLeft, Check, LoaderCircle, ShieldAlert, ShieldCheck } from "lucide-react";
+import type {
+  AusbildungField,
+  PlacementProgram,
+  Student,
+  StudentInput,
+  StudentInputLevel,
+  StudentInputStatus,
+} from "@workspace/api-client-react";
 import { LevelBadge, SectionEyebrow } from "@/components/portfolio-ui";
 import { ImageUploader } from "@/components/image-uploader";
 
@@ -17,6 +24,30 @@ export type PortfolioDraft = {
   speakingVideoUrl: string;
   certificateName: string;
   certificateUrl: string;
+  // B2B fields
+  ausbildungField: AusbildungField | "";
+  desiredProfession: string;
+  certificateType: string;
+  certificateLevel: string;
+  certificateDate: string;
+  hasOfficialCertificate: boolean;
+  schoolDegree: string;
+  schoolGraduationYear: string;
+  experienceNotes: string;
+  strengths: string;
+  motivation: string;
+  desiredStart: string;
+  onlineInterviewAvailable: boolean;
+  documentsStatus: string;
+  visaStatus: string;
+  // Consent & Privacy
+  publicConsent: boolean;
+  publicConsentDate: string;
+  publicDisplayName: string;
+  publicCode: string;
+  videoPublic: boolean;
+  documentsPublic: boolean;
+  // Placement
   hasPlacement: boolean;
   country: string;
   program: PlacementProgram;
@@ -37,6 +68,27 @@ export const blankDraft: PortfolioDraft = {
   speakingVideoUrl: "",
   certificateName: "",
   certificateUrl: "",
+  ausbildungField: "Pflege",
+  desiredProfession: "",
+  certificateType: "",
+  certificateLevel: "",
+  certificateDate: "",
+  hasOfficialCertificate: false,
+  schoolDegree: "",
+  schoolGraduationYear: "",
+  experienceNotes: "",
+  strengths: "",
+  motivation: "",
+  desiredStart: "",
+  onlineInterviewAvailable: true,
+  documentsStatus: "in_vorbereitung",
+  visaStatus: "noch_nicht_beantragt",
+  publicConsent: false,
+  publicConsentDate: "",
+  publicDisplayName: "",
+  publicCode: "",
+  videoPublic: false,
+  documentsPublic: false,
   hasPlacement: false,
   country: "Jerman",
   program: "Ausbildung",
@@ -58,6 +110,27 @@ export function draftFromStudent(student: Student): PortfolioDraft {
     speakingVideoUrl: student.speakingVideoUrl || "",
     certificateName: student.certificateName || "",
     certificateUrl: student.certificateUrl || "",
+    ausbildungField: (student.ausbildungField as AusbildungField) || "Pflege",
+    desiredProfession: student.desiredProfession || "",
+    certificateType: student.certificateType || "",
+    certificateLevel: student.certificateLevel || "",
+    certificateDate: student.certificateDate || "",
+    hasOfficialCertificate: Boolean(student.hasOfficialCertificate),
+    schoolDegree: student.schoolDegree || "",
+    schoolGraduationYear: student.schoolGraduationYear || "",
+    experienceNotes: student.experienceNotes || "",
+    strengths: student.strengths || "",
+    motivation: student.motivation || "",
+    desiredStart: student.desiredStart || "",
+    onlineInterviewAvailable: student.onlineInterviewAvailable !== false,
+    documentsStatus: student.documentsStatus || "in_vorbereitung",
+    visaStatus: student.visaStatus || "noch_nicht_beantragt",
+    publicConsent: Boolean(student.publicConsent),
+    publicConsentDate: student.publicConsentDate ? student.publicConsentDate.slice(0, 10) : "",
+    publicDisplayName: student.publicDisplayName || "",
+    publicCode: student.publicCode || "",
+    videoPublic: Boolean(student.videoPublic),
+    documentsPublic: Boolean(student.documentsPublic),
     hasPlacement: Boolean(student.placement),
     country: student.placement?.country || "Jerman",
     program: student.placement?.program || "Ausbildung",
@@ -104,6 +177,30 @@ export function PortfolioForm({
       speakingVideoUrl: draft.speakingVideoUrl.trim() || undefined,
       certificateName: draft.certificateName.trim() || undefined,
       certificateUrl: draft.certificateUrl.trim() || undefined,
+      ausbildungField: (draft.ausbildungField || undefined) as AusbildungField | undefined,
+      desiredProfession: draft.desiredProfession.trim() || undefined,
+      certificateType: draft.certificateType.trim() || undefined,
+      certificateLevel: draft.certificateLevel.trim() || undefined,
+      certificateDate: draft.certificateDate.trim() || undefined,
+      hasOfficialCertificate: draft.hasOfficialCertificate,
+      schoolDegree: draft.schoolDegree.trim() || undefined,
+      schoolGraduationYear: draft.schoolGraduationYear.trim() || undefined,
+      experienceNotes: draft.experienceNotes.trim() || undefined,
+      strengths: draft.strengths.trim() || undefined,
+      motivation: draft.motivation.trim() || undefined,
+      desiredStart: draft.desiredStart.trim() || undefined,
+      onlineInterviewAvailable: draft.onlineInterviewAvailable,
+      documentsStatus: draft.documentsStatus.trim() || undefined,
+      visaStatus: draft.visaStatus.trim() || undefined,
+      publicConsent: draft.publicConsent,
+      publicConsentDate:
+        draft.publicConsent
+          ? draft.publicConsentDate.trim() || new Date().toISOString().slice(0, 10)
+          : undefined,
+      publicDisplayName: draft.publicDisplayName.trim() || undefined,
+      publicCode: draft.publicCode.trim() || undefined,
+      videoPublic: draft.videoPublic,
+      documentsPublic: draft.documentsPublic,
       ...(draft.hasPlacement
         ? {
             placement: {
@@ -124,14 +221,15 @@ export function PortfolioForm({
       <section className="rounded-2xl border border-[#dfe8f0] bg-white p-5 soft-shadow sm:p-7">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <SectionEyebrow>01 · Identitas</SectionEyebrow>
-            <h2 className="mt-1 text-lg font-bold text-[#263e5b]">Profil siswa</h2>
-            <p className="mt-1 text-xs text-[#8193a7]">Informasi dasar dan foto profil yang dapat dilihat oleh calon partner.</p>
+            <SectionEyebrow>01 · Identitas Internal</SectionEyebrow>
+            <h2 className="mt-1 text-lg font-bold text-[#263e5b]">Profil siswa (data internal)</h2>
+            <p className="mt-1 text-xs text-[#8193a7]">
+              Email dan nomor telepon hanya tersimpan di admin internal dan tidak pernah dikirim ke halaman publik.
+            </p>
           </div>
           <LevelBadge level={draft.level} large />
         </div>
 
-        {/* Foto Profil Upload dari Device */}
         <div className="mb-6 rounded-xl border border-[#e4edf5] bg-[#fbfdff] p-4 sm:p-5">
           <ImageUploader
             id="student-photo-uploader"
@@ -140,7 +238,7 @@ export function PortfolioForm({
             onChange={(url) => update("photoUrl", url)}
             aspectRatio="circle"
             maxDimension={800}
-            helpText="Pilih atau tarik foto profil siswa dari perangkat komputer atau ponsel Anda. Gambar akan otomatis dioptimalkan."
+            helpText="Pilih atau tarik foto profil siswa dari perangkat komputer atau ponsel Anda."
             placeholder="https://images.unsplash.com/..."
           />
         </div>
@@ -157,7 +255,7 @@ export function PortfolioForm({
               data-testid="input-student-name"
             />
           </Field>
-          <Field label="Email" required>
+          <Field label="Email (Privat)" required>
             <input
               required
               type="email"
@@ -168,7 +266,7 @@ export function PortfolioForm({
               data-testid="input-student-email"
             />
           </Field>
-          <Field label="Nomor telepon">
+          <Field label="Nomor telepon (Privat)">
             <input
               value={draft.phone}
               onChange={(event) => update("phone", event.target.value)}
@@ -182,7 +280,7 @@ export function PortfolioForm({
               required
               value={draft.cohort}
               onChange={(event) => update("cohort", event.target.value)}
-              placeholder="Cohort 2024 · Intensif B1"
+              placeholder="Cohort 2026 · Intensif B1/B2"
               className="field-input"
               data-testid="input-student-cohort"
             />
@@ -199,27 +297,29 @@ export function PortfolioForm({
           </Field>
         </div>
 
-        <Field label="Bio singkat">
+        <Field label="Bio singkat / Ringkasan profil">
           <textarea
             value={draft.bio}
             onChange={(event) => update("bio", event.target.value)}
-            placeholder="Ceritakan fokus, pengalaman, atau motivasi siswa…"
-            className="field-input mt-5 min-h-[100px] resize-y py-3"
+            placeholder="Ceritakan fokus belajar, karakter kerja, atau kesiapan kandidat…"
+            className="field-input mt-5 min-h-[96px] resize-y py-3"
             data-testid="input-student-bio"
           />
         </Field>
       </section>
 
-      {/* 02 · Kesiapan */}
+      {/* 02 · Kesiapan Bahasa & Sertifikat */}
       <section className="rounded-2xl border border-[#dfe8f0] bg-white p-5 soft-shadow sm:p-7">
         <div className="mb-6">
-          <SectionEyebrow>02 · Kesiapan</SectionEyebrow>
-          <h2 className="mt-1 text-lg font-bold text-[#263e5b]">Status dan bukti sertifikat</h2>
-          <p className="mt-1 text-xs text-[#8193a7]">Tingkat kemahiran bahasa Jerman dan lampiran dokumen sertifikat.</p>
+          <SectionEyebrow>02 · Bahasa & Sertifikat</SectionEyebrow>
+          <h2 className="mt-1 text-lg font-bold text-[#263e5b]">Status kursus dan verifikasi sertifikat</h2>
+          <p className="mt-1 text-xs text-[#8193a7]">
+            Pisahkan antara level kursus saat ini dan kepemilikan sertifikat resmi (Goethe-Zertifikat / telc / ÖSD) agar transparan bagi perusahaan Jerman.
+          </p>
         </div>
 
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Level saat ini" required>
+          <Field label="Level bahasa saat ini" required>
             <select
               required
               value={draft.level}
@@ -233,7 +333,7 @@ export function PortfolioForm({
               <option value="B2">B2 · Mandiri</option>
             </select>
           </Field>
-          <Field label="Status portfolio" required>
+          <Field label="Status kesiapan" required>
             <select
               required
               value={draft.status}
@@ -241,12 +341,44 @@ export function PortfolioForm({
               className="field-input"
               data-testid="select-student-status"
             >
-              <option value="training">Dalam pelatihan</option>
-              <option value="ready">Siap ditempatkan</option>
-              <option value="placed">Sudah ditempatkan</option>
+              <option value="training">Dalam pelatihan (training)</option>
+              <option value="in_progress">Sedang kursus (in_progress)</option>
+              <option value="ready">Siap ditempatkan (ready)</option>
+              <option value="placed">Sudah ditempatkan (placed)</option>
             </select>
           </Field>
-          <Field label="Nama sertifikat">
+
+          <Field label="Jenis sertifikat (Goethe / telc / ÖSD)">
+            <input
+              value={draft.certificateType}
+              onChange={(event) => update("certificateType", event.target.value)}
+              placeholder="Contoh: Goethe-Zertifikat / telc Deutsch"
+              className="field-input"
+            />
+          </Field>
+          <Field label="Level sertifikat resmi">
+            <select
+              value={draft.certificateLevel}
+              onChange={(event) => update("certificateLevel", event.target.value)}
+              className="field-input"
+            >
+              <option value="">Belum ada / Dalam persiapan</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+            </select>
+          </Field>
+
+          <Field label="Tanggal lulus sertifikat">
+            <input
+              type="date"
+              value={draft.certificateDate}
+              onChange={(event) => update("certificateDate", event.target.value)}
+              className="field-input"
+            />
+          </Field>
+          <Field label="Nama sertifikat (ringkas)">
             <input
               value={draft.certificateName}
               onChange={(event) => update("certificateName", event.target.value)}
@@ -255,7 +387,7 @@ export function PortfolioForm({
               data-testid="input-certificate-name"
             />
           </Field>
-          <Field label="URL video speaking">
+          <Field label="URL video speaking (YouTube / Google Drive)">
             <input
               type="url"
               value={draft.speakingVideoUrl}
@@ -265,9 +397,19 @@ export function PortfolioForm({
               data-testid="input-speaking-video"
             />
           </Field>
+          <div className="flex items-end pb-2">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dce7ef] bg-[#f8fbfd] px-4 py-2.5 text-xs font-bold text-[#2f5270]">
+              <input
+                type="checkbox"
+                checked={draft.hasOfficialCertificate}
+                onChange={(event) => update("hasOfficialCertificate", event.target.checked)}
+                className="h-4 w-4 accent-[#1b5a9f]"
+              />
+              Memiliki sertifikat resmi (sudah lulus ujian)
+            </label>
+          </div>
         </div>
 
-        {/* Dokumen / Gambar Sertifikat Upload dari Device */}
         <div className="mt-6 rounded-xl border border-[#e4edf5] bg-[#fbfdff] p-4 sm:p-5">
           <ImageUploader
             id="certificate-uploader"
@@ -276,19 +418,223 @@ export function PortfolioForm({
             onChange={(url) => update("certificateUrl", url)}
             aspectRatio="banner"
             maxDimension={1600}
-            helpText="Unggah scan atau foto sertifikat bahasa (Goethe/ECL/ÖSD) langsung dari perangkat Anda."
+            helpText="Unggah scan atau foto sertifikat bahasa (Goethe/telc/ÖSD) langsung dari perangkat Anda."
             placeholder="https://..."
           />
         </div>
       </section>
 
-      {/* 03 · Penempatan */}
+      {/* 03 · Data Kandidat B2B (Ausbildung) */}
+      <section className="rounded-2xl border border-[#dfe8f0] bg-white p-5 soft-shadow sm:p-7">
+        <div className="mb-6">
+          <SectionEyebrow>03 · Profil B2B Ausbildung</SectionEyebrow>
+          <h2 className="mt-1 text-lg font-bold text-[#263e5b]">Data kandidat untuk perusahaan Jerman</h2>
+          <p className="mt-1 text-xs text-[#8193a7]">
+            Informasi profesional berbahasa Jerman atau Indonesia/Inggris yang tampil di modal profil kandidat (/kandidaten).
+          </p>
+        </div>
+
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Bidang Ausbildung utama">
+            <select
+              value={draft.ausbildungField}
+              onChange={(event) => update("ausbildungField", event.target.value)}
+              className="field-input"
+            >
+              <option value="Pflege">Pflege (Keperawatan)</option>
+              <option value="Hotel und Gastronomie">Hotel und Gastronomie</option>
+              <option value="Logistik">Logistik</option>
+              <option value="Andere">Andere (Lainnya)</option>
+            </select>
+          </Field>
+          <Field label="Profesi tujuan spesifik (DE)">
+            <input
+              value={draft.desiredProfession}
+              onChange={(event) => update("desiredProfession", event.target.value)}
+              placeholder="Contoh: Pflegefachfrau / Hotelfachmann / Fachkraft für Lagerlogistik"
+              className="field-input"
+            />
+          </Field>
+          <Field label="Pendidikan terakhir">
+            <input
+              value={draft.schoolDegree}
+              onChange={(event) => update("schoolDegree", event.target.value)}
+              placeholder="Contoh: SMA IPA / SMK Keperawatan / D3 Kebidanan"
+              className="field-input"
+            />
+          </Field>
+          <Field label="Tahun kelulusan sekolah">
+            <input
+              value={draft.schoolGraduationYear}
+              onChange={(event) => update("schoolGraduationYear", event.target.value)}
+              placeholder="Contoh: 2023"
+              className="field-input"
+            />
+          </Field>
+          <Field label="Rencana mulai Ausbildung (Desired Start)">
+            <input
+              value={draft.desiredStart}
+              onChange={(event) => update("desiredStart", event.target.value)}
+              placeholder="Contoh: August / September 2026 atau Ab sofort"
+              className="field-input"
+            />
+          </Field>
+          <Field label="Status kelengkapan dokumen">
+            <select
+              value={draft.documentsStatus}
+              onChange={(event) => update("documentsStatus", event.target.value)}
+              className="field-input"
+            >
+              <option value="vollstaendig">Vollständig (Lengkap & siap)</option>
+              <option value="in_vorbereitung">In Vorbereitung (Dalam penyusunan/terjemahan)</option>
+              <option value="teilweise">Teilweise vorhanden (Sebagian tersedia)</option>
+            </select>
+          </Field>
+          <Field label="Status visa">
+            <select
+              value={draft.visaStatus}
+              onChange={(event) => update("visaStatus", event.target.value)}
+              className="field-input"
+            >
+              <option value="noch_nicht_beantragt">Noch nicht beantragt (Belum diajukan)</option>
+              <option value="in_vorbereitung">In Vorbereitung (Persiapan dokumen visa)</option>
+              <option value="beantragt">Beantragt (Sedang proses kedutaan)</option>
+              <option value="erteilt">Erteilt (Disetujui)</option>
+            </select>
+          </Field>
+          <div className="flex items-end pb-2">
+            <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dce7ef] bg-[#f8fbfd] px-4 py-2.5 text-xs font-bold text-[#2f5270]">
+              <input
+                type="checkbox"
+                checked={draft.onlineInterviewAvailable}
+                onChange={(event) => update("onlineInterviewAvailable", event.target.checked)}
+                className="h-4 w-4 accent-[#1b5a9f]"
+              />
+              Siap mengikuti wawancara online (Zoom/Teams)
+            </label>
+          </div>
+        </div>
+
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          <Field label="Pengalaman relevan / Magang">
+            <textarea
+              value={draft.experienceNotes}
+              onChange={(event) => update("experienceNotes", event.target.value)}
+              placeholder="Contoh: Praktikum 6 Monate im Krankenhaus Medan, Patientenbetreuung..."
+              className="field-input min-h-[88px] resize-y py-2.5"
+            />
+          </Field>
+          <Field label="Kekuatan & karakter kerja (Stärken)">
+            <textarea
+              value={draft.strengths}
+              onChange={(event) => update("strengths", event.target.value)}
+              placeholder="Contoh: Zuverlässig, pünktlich, empathisch, teamfähig..."
+              className="field-input min-h-[88px] resize-y py-2.5"
+            />
+          </Field>
+        </div>
+        <div className="mt-5">
+          <Field label="Motivasi bekerja / Ausbildung di Jerman">
+            <textarea
+              value={draft.motivation}
+              onChange={(event) => update("motivation", event.target.value)}
+              placeholder="Ringkasan motivasi kandidat dalam bahasa Jerman/Indonesia..."
+              className="field-input min-h-[88px] resize-y py-2.5"
+            />
+          </Field>
+        </div>
+      </section>
+
+      {/* 04 · Publik-Consent & Datenschutz */}
+      <section className="rounded-2xl border-2 border-[#c8dce8] bg-[#f8fcff] p-5 soft-shadow sm:p-7">
+        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <SectionEyebrow>04 · Publik-Consent & Datenschutz</SectionEyebrow>
+            <h2 className="mt-1 flex items-center gap-2 text-lg font-bold text-[#1f3d5a]">
+              {draft.publicConsent ? (
+                <ShieldCheck size={18} className="text-[#187962]" />
+              ) : (
+                <ShieldAlert size={18} className="text-[#b86d16]" />
+              )}
+              Persetujuan Tampil di Halaman Publik (/kandidaten)
+            </h2>
+            <p className="mt-1 text-xs text-[#647b92]">
+              Hanya siswa yang telah memberikan persetujuan tertulis/tercatat yang boleh ditampilkan kepada perusahaan Jerman di `/kandidaten`.
+            </p>
+          </div>
+          <label className="flex shrink-0 cursor-pointer items-center gap-2.5 rounded-xl border border-[#9cc4dc] bg-white px-4 py-2.5 text-xs font-bold text-[#1b5a9f] shadow-sm">
+            <input
+              type="checkbox"
+              checked={draft.publicConsent}
+              onChange={(event) => update("publicConsent", event.target.checked)}
+              className="h-4 w-4 accent-[#1b5a9f]"
+            />
+            Aktifkan Profil Publik
+          </label>
+        </div>
+
+        {!draft.publicConsent && (
+          <div className="mb-5 rounded-xl border border-[#f0d49a] bg-[#fff9eb] px-4 py-3 text-xs font-semibold text-[#875812]">
+            Perhatian: Karena persetujuan publik belum diaktifkan, profil siswa ini TIDAK akan muncul di halaman publik `/kandidaten` dan `/api/public/students`.
+          </div>
+        )}
+
+        <div className="grid gap-5 sm:grid-cols-3">
+          <Field label="Nama tampilan publik (Display Name)">
+            <input
+              value={draft.publicDisplayName}
+              onChange={(event) => update("publicDisplayName", event.target.value)}
+              placeholder="Contoh: Nadya P. (atau nama singkat)"
+              className="field-input bg-white"
+            />
+          </Field>
+          <Field label="Kode kandidat publik (Public Code)">
+            <input
+              value={draft.publicCode}
+              onChange={(event) => update("publicCode", event.target.value)}
+              placeholder="Otomatis jika dikosongkan, misal ILD-001"
+              className="field-input bg-white font-mono text-xs"
+            />
+          </Field>
+          <Field label="Tanggal persetujuan (Consent Date)">
+            <input
+              type="date"
+              value={draft.publicConsentDate}
+              onChange={(event) => update("publicConsentDate", event.target.value)}
+              className="field-input bg-white"
+            />
+          </Field>
+        </div>
+
+        <div className="mt-4 flex flex-wrap gap-4">
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#dbe7f0] bg-white px-3.5 py-2 text-xs font-semibold text-[#3f5d78]">
+            <input
+              type="checkbox"
+              checked={draft.videoPublic}
+              onChange={(event) => update("videoPublic", event.target.checked)}
+              className="h-4 w-4 accent-[#1b5a9f]"
+            />
+            Izinkan link video perkenalan tampil di publik
+          </label>
+          <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-[#dbe7f0] bg-white px-3.5 py-2 text-xs font-semibold text-[#3f5d78]">
+            <input
+              type="checkbox"
+              checked={draft.documentsPublic}
+              onChange={(event) => update("documentsPublic", event.target.checked)}
+              className="h-4 w-4 accent-[#1b5a9f]"
+            />
+            Izinkan lampiran sertifikat dilihat dari profil publik
+          </label>
+        </div>
+      </section>
+
+      {/* 05 · Penempatan */}
       <section className="rounded-2xl border border-[#dfe8f0] bg-white p-5 soft-shadow sm:p-7">
         <div className="flex items-start gap-4">
           <div className="flex-1">
-            <SectionEyebrow>03 · Penempatan</SectionEyebrow>
-            <h2 className="mt-1 text-lg font-bold text-[#263e5b]">Detail partner</h2>
-            <p className="mt-1 text-xs text-[#8193a7]">Isi jika siswa sudah memiliki penempatan di Jerman.</p>
+            <SectionEyebrow>05 · Penempatan</SectionEyebrow>
+            <h2 className="mt-1 text-lg font-bold text-[#263e5b]">Detail perusahaan penerima</h2>
+            <p className="mt-1 text-xs text-[#8193a7]">Isi jika kandidat sudah menandatangani kontrak atau memiliki penempatan di Jerman.</p>
           </div>
           <label className="flex cursor-pointer items-center gap-2 text-xs font-bold text-[#52708c]">
             <input
@@ -326,7 +672,7 @@ export function PortfolioForm({
                 <option value="Praktikum">Praktikum</option>
               </select>
             </Field>
-            <Field label="Nama perusahaan">
+            <Field label="Nama perusahaan (Privat di admin)">
               <input
                 value={draft.company}
                 onChange={(event) => update("company", event.target.value)}

@@ -27,7 +27,6 @@ export interface AuthSession {
 
 export type StudentLevel = typeof StudentLevel[keyof typeof StudentLevel];
 
-
 export const StudentLevel = {
   A1: 'A1',
   A2: 'A2',
@@ -37,15 +36,23 @@ export const StudentLevel = {
 
 export type StudentStatus = typeof StudentStatus[keyof typeof StudentStatus];
 
-
 export const StudentStatus = {
   training: 'training',
+  in_progress: 'in_progress',
   ready: 'ready',
   placed: 'placed',
 } as const;
 
-export type LevelHistoryLevel = typeof LevelHistoryLevel[keyof typeof LevelHistoryLevel];
+export type AusbildungField = typeof AusbildungField[keyof typeof AusbildungField];
 
+export const AusbildungField = {
+  Pflege: 'Pflege',
+  'Hotel und Gastronomie': 'Hotel und Gastronomie',
+  Logistik: 'Logistik',
+  Andere: 'Andere',
+} as const;
+
+export type LevelHistoryLevel = typeof LevelHistoryLevel[keyof typeof LevelHistoryLevel];
 
 export const LevelHistoryLevel = {
   A1: 'A1',
@@ -62,7 +69,6 @@ export interface LevelHistory {
 }
 
 export type PlacementProgram = typeof PlacementProgram[keyof typeof PlacementProgram];
-
 
 export const PlacementProgram = {
   Ausbildung: 'Ausbildung',
@@ -98,12 +104,68 @@ export interface Student {
   certificateName?: string | null;
   /** @nullable */
   certificateUrl?: string | null;
+  ausbildungField?: string | null;
+  desiredProfession?: string | null;
+  certificateType?: string | null;
+  certificateLevel?: string | null;
+  certificateDate?: string | null;
+  hasOfficialCertificate?: boolean;
+  schoolDegree?: string | null;
+  schoolGraduationYear?: string | null;
+  experienceNotes?: string | null;
+  strengths?: string | null;
+  motivation?: string | null;
+  desiredStart?: string | null;
+  onlineInterviewAvailable?: boolean;
+  documentsStatus?: string | null;
+  visaStatus?: string | null;
+  publicConsent?: boolean;
+  publicConsentDate?: string | null;
+  publicDisplayName?: string | null;
+  publicCode?: string | null;
+  videoPublic?: boolean;
+  documentsPublic?: boolean;
   levelHistory: LevelHistory[];
   placement?: Placement | null;
 }
 
-export type StudentInputLevel = typeof StudentInputLevel[keyof typeof StudentInputLevel];
+export interface PublicStudent {
+  id: number;
+  publicCode: string;
+  displayName: string;
+  initials: string;
+  photoUrl: string | null;
+  level: StudentLevel;
+  status: StudentStatus;
+  cohort: string;
+  ausbildungField?: string | null;
+  desiredProfession?: string | null;
+  certificateType?: string | null;
+  certificateLevel?: string | null;
+  certificateDate?: string | null;
+  hasOfficialCertificate: boolean;
+  schoolDegree?: string | null;
+  schoolGraduationYear?: string | null;
+  experienceNotes?: string | null;
+  strengths?: string | null;
+  motivation?: string | null;
+  desiredStart?: string | null;
+  onlineInterviewAvailable: boolean;
+  documentsStatus?: string | null;
+  visaStatus?: string | null;
+  bio?: string | null;
+  speakingVideoUrl?: string | null;
+  certificateName?: string | null;
+  certificateUrl?: string | null;
+  levelHistory: LevelHistory[];
+  placement?: {
+    country: string;
+    program: string;
+    placedAt: string;
+  } | null;
+}
 
+export type StudentInputLevel = typeof StudentInputLevel[keyof typeof StudentInputLevel];
 
 export const StudentInputLevel = {
   A1: 'A1',
@@ -114,9 +176,9 @@ export const StudentInputLevel = {
 
 export type StudentInputStatus = typeof StudentInputStatus[keyof typeof StudentInputStatus];
 
-
 export const StudentInputStatus = {
   training: 'training',
+  in_progress: 'in_progress',
   ready: 'ready',
   placed: 'placed',
 } as const;
@@ -135,11 +197,31 @@ export interface StudentInput {
   speakingVideoUrl?: string;
   certificateName?: string;
   certificateUrl?: string;
+  ausbildungField?: AusbildungField;
+  desiredProfession?: string;
+  certificateType?: string;
+  certificateLevel?: string;
+  certificateDate?: string;
+  hasOfficialCertificate?: boolean;
+  schoolDegree?: string;
+  schoolGraduationYear?: string;
+  experienceNotes?: string;
+  strengths?: string;
+  motivation?: string;
+  desiredStart?: string;
+  onlineInterviewAvailable?: boolean;
+  documentsStatus?: string;
+  visaStatus?: string;
+  publicConsent?: boolean;
+  publicConsentDate?: string;
+  publicDisplayName?: string;
+  publicCode?: string;
+  videoPublic?: boolean;
+  documentsPublic?: boolean;
   placement?: Placement;
 }
 
 export type StudentUpdateLevel = typeof StudentUpdateLevel[keyof typeof StudentUpdateLevel];
-
 
 export const StudentUpdateLevel = {
   A1: 'A1',
@@ -150,9 +232,9 @@ export const StudentUpdateLevel = {
 
 export type StudentUpdateStatus = typeof StudentUpdateStatus[keyof typeof StudentUpdateStatus];
 
-
 export const StudentUpdateStatus = {
   training: 'training',
+  in_progress: 'in_progress',
   ready: 'ready',
   placed: 'placed',
 } as const;
@@ -171,11 +253,31 @@ export interface StudentUpdate {
   speakingVideoUrl?: string;
   certificateName?: string;
   certificateUrl?: string;
+  ausbildungField?: string;
+  desiredProfession?: string;
+  certificateType?: string;
+  certificateLevel?: string;
+  certificateDate?: string;
+  hasOfficialCertificate?: boolean;
+  schoolDegree?: string;
+  schoolGraduationYear?: string;
+  experienceNotes?: string;
+  strengths?: string;
+  motivation?: string;
+  desiredStart?: string;
+  onlineInterviewAvailable?: boolean;
+  documentsStatus?: string;
+  visaStatus?: string;
+  publicConsent?: boolean;
+  publicConsentDate?: string;
+  publicDisplayName?: string;
+  publicCode?: string;
+  videoPublic?: boolean;
+  documentsPublic?: boolean;
   placement?: Placement;
 }
 
 export type LevelCountLevel = typeof LevelCountLevel[keyof typeof LevelCountLevel];
-
 
 export const LevelCountLevel = {
   A1: 'A1',
@@ -198,11 +300,46 @@ export interface PeriodStat {
 export interface DashboardSummary {
   totalStudents: number;
   readyToPlace: number;
+  readyPublicConsent?: number;
   placedStudents: number;
   placementRate: number;
   byLevel: LevelCount[];
   byPeriod: PeriodStat[];
   recentStudents: Student[];
+}
+
+export type InquiryStatus = typeof InquiryStatus[keyof typeof InquiryStatus];
+
+export const InquiryStatus = {
+  new: 'new',
+  contacted: 'contacted',
+  archived: 'archived',
+} as const;
+
+export interface Inquiry {
+  id: number;
+  companyName: string;
+  contactPerson: string;
+  email: string;
+  phone?: string | null;
+  ausbildungField: string;
+  candidateCode?: string | null;
+  message: string;
+  privacyAccepted: boolean;
+  status: InquiryStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InquiryInput {
+  companyName: string;
+  contactPerson: string;
+  email: string;
+  phone?: string;
+  ausbildungField: string;
+  candidateCode?: string;
+  message: string;
+  privacyAccepted: boolean;
 }
 
 export interface SiteContent {
@@ -265,14 +402,15 @@ export interface SiteContentUpdate {
 }
 
 export type ListStudentsParams = {
-level?: ListStudentsLevel;
-status?: ListStudentsStatus;
-cohort?: string;
-search?: string;
+  level?: ListStudentsLevel;
+  status?: ListStudentsStatus;
+  cohort?: string;
+  search?: string;
+  ausbildungField?: string;
+  publicConsent?: string;
 };
 
 export type ListStudentsLevel = typeof ListStudentsLevel[keyof typeof ListStudentsLevel];
-
 
 export const ListStudentsLevel = {
   A1: 'A1',
@@ -283,10 +421,9 @@ export const ListStudentsLevel = {
 
 export type ListStudentsStatus = typeof ListStudentsStatus[keyof typeof ListStudentsStatus];
 
-
 export const ListStudentsStatus = {
   training: 'training',
+  in_progress: 'in_progress',
   ready: 'ready',
   placed: 'placed',
 } as const;
-

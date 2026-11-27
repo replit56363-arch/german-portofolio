@@ -137,9 +137,22 @@ export default function JakartaCms() {
                 rows={2}
                 value={form.headerSubtitle || ""}
                 onChange={(e) => handleHeaderChange("headerSubtitle", e.target.value)}
-                placeholder="Lembaga kursus bahasa Jerman terdaftar dan memiliki izin operasional sejak tahun 2024 di Kota Medan."
+                placeholder="Lembaga kursus bahasa Jerman di Medan Polonia yang mempersiapkan peserta secara bahasa, budaya kerja, dan kesiapan wawancara menuju Jerman."
                 className="field-input mt-1.5"
               />
+            </div>
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-[#45627c]">Nomor Izin Operasional / NIB / NPSN (Opsional)</label>
+              <input
+                type="text"
+                value={form.legalLicenseNumber || ""}
+                onChange={(e) => handleHeaderChange("legalLicenseNumber", e.target.value)}
+                placeholder="Kosongkan jika belum ada nomor izin resmi"
+                className="field-input mt-1.5 font-mono text-xs"
+              />
+              <p className="mt-1 text-[11px] text-[#7893ad]">
+                Klaim status izin resmi di halaman publik hanya akan ditampilkan jika kolom ini diisi nomor izin sebenarnya.
+              </p>
             </div>
           </div>
         </section>
@@ -152,12 +165,12 @@ export default function JakartaCms() {
                 <MapPin size={18} />
               </div>
               <div>
-                <h2 className="text-base font-bold text-[#233d59]">Kantor Resmi Lembaga (Medan)</h2>
+                <h2 className="text-base font-bold text-[#233d59]">Kantor Lembaga (Medan)</h2>
                 <p className="text-xs text-[#63809e]">Jl. Ternak II No. 39, Medan Polonia, Kota Medan, Sumatera Utara</p>
               </div>
             </div>
             <span className="rounded-full bg-[#f0fbf8] px-3 py-1 text-[11px] font-bold text-[#1a8268]">
-              Kantor Utama & Operasional
+              Lokasi Utama
             </span>
           </div>
 

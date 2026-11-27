@@ -24,6 +24,8 @@ import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 import { useCmsSection } from "@/lib/use-cms";
 import { useLanguage } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
+import { getSafeHref, getSafeMediaUrl } from "@/lib/safe-url";
 
 interface AlumniItem {
   id: number;
@@ -31,19 +33,24 @@ interface AlumniItem {
   program: string;
   category: string;
   year: string;
+  courseYear?: string;
+  germanLevel?: string;
+  postCourseAchievement?: string;
+  ausbildungStatus?: string;
   city: string;
   workplace: string;
   imageUrl: string;
   quote: string;
   fullStory?: string;
   verified?: boolean;
+  publicConsent?: boolean;
   featured?: boolean;
   order?: number;
 }
 
 export default function AlumniPage() {
   const { t, language } = useLanguage();
-  const { data: alumniData, loading } = useCmsSection("alumni");
+  const { data: alumniData } = useCmsSection("alumni");
   const [selectedCategory, setSelectedCategory] = useState<string>("Semua");
   const [activeStory, setActiveStory] = useState<AlumniItem | null>(null);
 
@@ -68,13 +75,15 @@ export default function AlumniPage() {
     return cat;
   };
 
-  const items: AlumniItem[] = alumniData?.items || [];
-  const stats = [
-    { id: 1, number: "01", value: alumniData?.stats?.[0]?.value || "100%", label: language !== "id" ? t("alumni.stat_visa", "Visabewilligungsrate") : (alumniData?.stats?.[0]?.label || "Tingkat Persetujuan Visa"), detail: language !== "id" ? t("alumni.stat_visa_desc", "Offizielle Prüfung & Begleitung") : (alumniData?.stats?.[0]?.detail || "Verifikasi resmi & pendampingan") },
-    { id: 2, number: "02", value: alumniData?.stats?.[1]?.value || "25+", label: language !== "id" ? t("alumni.stat_cities", "Einsatzstädte in DE") : (alumniData?.stats?.[1]?.label || "Kota Penempatan di Jerman"), detail: alumniData?.stats?.[1]?.detail || "Frankfurt, München, Berlin, dll." },
-    { id: 3, number: "03", value: alumniData?.stats?.[2]?.value || "5 Jalur", label: language !== "id" ? t("alumni.stat_programs", "Offizielle Wege") : (alumniData?.stats?.[2]?.label || "Program Resmi Terbukti"), detail: alumniData?.stats?.[2]?.detail || "Ausbildung, Au Pair, FSJ, G to G, Kuliah" },
-    { id: 4, number: "04", value: alumniData?.stats?.[3]?.value || "1:1", label: language !== "id" ? t("alumni.stat_guidance", "Intensive Begleitung") : (alumniData?.stats?.[3]?.label || "Konsultasi Mandiri"), detail: language !== "id" ? t("alumni.stat_guidance_desc", "1:1 Betreuung bis zur Abreise") : (alumniData?.stats?.[3]?.detail || "Bimbingan intensif hingga berangkat") },
-  ];
+  const items: AlumniItem[] = useMemo(() => {
+    const raw: AlumniItem[] = Array.isArray(alumniData?.items) ? alumniData.items : [];
+    return raw.filter((item) => item.publicConsent !== false);
+  }, [alumniData?.items]);
+
+  const stats = useMemo(() => {
+    const rawStats = Array.isArray(alumniData?.stats) ? alumniData.stats : [];
+    return rawStats.filter((st: any) => st && st.visible !== false);
+  }, [alumniData?.stats]);
 
   const filteredItems = useMemo(() => {
     if (selectedCategory === "Semua" || !selectedCategory) return items;
@@ -101,8 +110,15 @@ export default function AlumniPage() {
   };
 
   const heroEyebrow = language !== "id" ? t("alumni.eyebrow", "Alumni-Dokumentation & Galerie") : (alumniData?.headerEyebrow || "Dokumentasi & Galeri Alumni");
-  const heroTitle = language !== "id" ? t("alumni.title", "Fotos & Erfolgsgeschichten in Deutschland") : (alumniData?.headerTitle || "Foto & Kisah Sukses Alumni di Jerman");
-  const heroSubtitle = language !== "id" ? t("alumni.subtitle", "Echte Fotodokumentation von ICH LIEBE DEUTSCH MEDAN Alumni, die erfolgreich in Ausbildung, Au Pair, FSJ, G to G Pflege und Universitätsstudium in ganz Deutschland tätig sind.") : (alumniData?.headerSubtitle || "Dokumentasi foto nyata para alumni ICH LIEBE DEUTSCH MEDAN yang telah resmi berkarier dan menempuh program Ausbildung, Au Pair, FSJ, G to G Perawat, dan Kuliah di berbagai kota di Jerman.");
+  const heroTitle = language !== "id" ? t("alumni.title", "Fotos & Erfahrungen in Deutschland") : (alumniData?.headerTitle || "Foto & Kisah Alumni di Jerman");
+  const heroSubtitle = language !== "id" ? t("alumni.subtitle", "Erfahrungsberichte von ehemaligen Kursteilnehmenden von ICH LIEBE DEUTSCH MEDAN (mit Einwilligung veröffentlicht).") : (alumniData?.headerSubtitle || "Dokumentasi perjalanan alumni ICH LIEBE DEUTSCH MEDAN yang pernah mengikuti kelas persiapan bahasa dan melanjutkan program ke Jerman (ditampilkan berdasarkan persetujuan).");
+
+  useSEO({
+    title: `${heroTitle} — ICH LIEBE DEUTSCH MEDAN`,
+    description: heroSubtitle,
+    canonicalPath: "/alumni",
+    lang: language,
+  });
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-[#1e293b] flex flex-col selection:bg-[#1b5a9f] selection:text-white">
@@ -123,19 +139,21 @@ export default function AlumniPage() {
             {heroSubtitle}
           </p>
 
-          {/* Key Achievements Grid */}
-          <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
-            {stats.map((st: any) => (
-              <div
-                key={st.id || st.number}
-                className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center"
-              >
-                <div className="text-2xl sm:text-3xl font-black text-amber-300">{st.value}</div>
-                <div className="text-xs text-white font-semibold mt-1">{st.label}</div>
-                {st.detail && <div className="text-[11px] text-slate-300 mt-0.5">{st.detail}</div>}
-              </div>
-            ))}
-          </div>
+          {/* Visible Stats Grid */}
+          {stats.length > 0 && (
+            <div className="mt-10 flex flex-wrap justify-center gap-3 sm:gap-4 max-w-4xl mx-auto">
+              {stats.map((st: any) => (
+                <div
+                  key={st.id || st.number}
+                  className="min-w-[170px] flex-1 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center"
+                >
+                  <div className="text-2xl sm:text-3xl font-black text-amber-300">{st.value}</div>
+                  <div className="text-xs text-white font-semibold mt-1">{st.label}</div>
+                  {st.detail && <div className="text-[11px] text-slate-300 mt-0.5">{st.detail}</div>}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -190,7 +208,7 @@ export default function AlumniPage() {
                 {/* Photo & Category Badge */}
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-slate-100">
                   <img
-                    src={alumni.imageUrl}
+                    src={getSafeMediaUrl(alumni.imageUrl) || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80"}
                     alt={alumni.name}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -198,14 +216,21 @@ export default function AlumniPage() {
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/70 via-transparent to-transparent opacity-80 group-hover:opacity-90 transition-opacity" />
 
                   {/* Top Badges */}
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between">
+                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/95 text-slate-800 backdrop-blur-md shadow-sm">
                       {getCategoryIcon(alumni.category)}
                       {alumni.category}
                     </span>
-                    <span className="px-2.5 py-1 rounded-full text-xs font-black bg-amber-400/95 text-amber-950 shadow-sm">
-                      {alumni.year}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {alumni.germanLevel && (
+                        <span className="px-2 py-1 rounded-full text-[11px] font-black bg-[#173d3a] text-white shadow-sm">
+                          {alumni.germanLevel}
+                        </span>
+                      )}
+                      <span className="px-2.5 py-1 rounded-full text-xs font-black bg-amber-400/95 text-amber-950 shadow-sm">
+                        {alumni.courseYear || alumni.year}
+                      </span>
+                    </div>
                   </div>
 
                   {/* Bottom Image Overlay Text */}
@@ -217,7 +242,7 @@ export default function AlumniPage() {
 
                 {/* Card Info */}
                 <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2.5 text-xs text-slate-600">
+                  <div className="space-y-2 text-xs text-slate-600">
                     <div className="flex items-center gap-2 font-medium">
                       <MapPin size={14} className="text-[#1b5a9f] shrink-0" />
                       <span className="text-slate-800 font-semibold">{alumni.city}</span>
@@ -226,6 +251,12 @@ export default function AlumniPage() {
                       <div className="flex items-center gap-2 font-medium">
                         <Building2 size={14} className="text-slate-400 shrink-0" />
                         <span className="truncate">{alumni.workplace}</span>
+                      </div>
+                    )}
+                    {alumni.postCourseAchievement && (
+                      <div className="flex items-start gap-2 font-medium text-emerald-700">
+                        <CheckCircle2 size={14} className="shrink-0 mt-0.5" />
+                        <span className="line-clamp-2">{alumni.postCourseAchievement}</span>
                       </div>
                     )}
                   </div>
@@ -283,7 +314,7 @@ export default function AlumniPage() {
             {/* Modal Image Header */}
             <div className="relative aspect-[16/9] w-full bg-slate-100">
               <img
-                src={activeStory.imageUrl}
+                src={getSafeMediaUrl(activeStory.imageUrl) || "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80"}
                 alt={activeStory.name}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
@@ -300,7 +331,10 @@ export default function AlumniPage() {
               <div className="absolute bottom-4 left-6 right-6 text-white">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-md mb-2">
                   {getCategoryIcon(activeStory.category)}
-                  <span>{activeStory.category} · Berangkat {activeStory.year}</span>
+                  <span>
+                    {activeStory.category} · {activeStory.courseYear || activeStory.year}
+                    {activeStory.germanLevel ? ` · ${activeStory.germanLevel}` : ""}
+                  </span>
                 </div>
                 <h2 className="text-2xl font-black">{activeStory.name}</h2>
                 <p className="text-xs text-slate-200 mt-1">{activeStory.program}</p>
@@ -312,18 +346,30 @@ export default function AlumniPage() {
               {/* Meta Grid */}
               <div className="grid grid-cols-2 gap-3 p-4 bg-slate-50 rounded-2xl border border-slate-200/80 text-xs">
                 <div>
-                  <span className="text-slate-400 block font-medium">Kota Penempatan:</span>
+                  <span className="text-slate-400 block font-medium">{t("alumni.card_location", "Kota di Jerman")}:</span>
                   <span className="font-bold text-slate-800 flex items-center gap-1 mt-0.5">
                     <MapPin size={13} className="text-[#1b5a9f]" />
                     {activeStory.city}
                   </span>
                 </div>
                 <div>
-                  <span className="text-slate-400 block font-medium">Institusi / Perusahaan:</span>
+                  <span className="text-slate-400 block font-medium">{t("alumni.card_workplace", "Bidang / Institusi")}:</span>
                   <span className="font-bold text-slate-800 block truncate mt-0.5">
                     {activeStory.workplace}
                   </span>
                 </div>
+                {activeStory.postCourseAchievement && (
+                  <div>
+                    <span className="text-slate-400 block font-medium">Pencapaian Pasca Kursus:</span>
+                    <span className="font-semibold text-emerald-700 block mt-0.5">{activeStory.postCourseAchievement}</span>
+                  </div>
+                )}
+                {activeStory.ausbildungStatus && (
+                  <div>
+                    <span className="text-slate-400 block font-medium">Status Saat Ini:</span>
+                    <span className="font-semibold text-slate-800 block mt-0.5">{activeStory.ausbildungStatus}</span>
+                  </div>
+                )}
               </div>
 
               {/* Quote */}

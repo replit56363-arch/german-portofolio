@@ -1,680 +1,646 @@
-import { useState, useMemo, useEffect } from "react";
-import { Link } from "wouter";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useRoute } from "wouter";
 import {
-  Search,
-  Filter,
-  GraduationCap,
-  Sparkles,
-  MapPin,
+  ArrowRight,
+  ArrowUpRight,
+  Award,
+  BookOpen,
   Calendar,
   CheckCircle2,
   Clock,
-  PlaneTakeoff,
-  Award,
-  Video,
-  FileCheck,
-  Phone,
-  MessageCircle,
   ExternalLink,
-  ChevronRight,
+  FileCheck,
+  GraduationCap,
+  Info,
   RotateCcw,
-  SlidersHorizontal,
-  X,
-  BookOpen,
+  Search,
+  ShieldCheck,
+  Sparkles,
   UserCheck,
+  Video,
+  X,
 } from "lucide-react";
+import { useListPublicStudents, type PublicStudent } from "@workspace/api-client-react";
 import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 import { useLanguage } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
+import { getSafeHref, getSafeMediaUrl } from "@/lib/safe-url";
 
-interface StudentPublicData {
-  id: number;
-  name: string;
-  email?: string;
-  level: "A1" | "A2" | "B1" | "B2";
-  cohort: string;
-  status: "training" | "ready" | "placed";
-  bio?: string;
-  photoUrl?: string;
-  targetProgram?: string;
-  targetCity?: string;
-  startDate?: string;
-  speakingScore?: number;
-  grammarScore?: number;
-  listeningScore?: number;
-  readingScore?: number;
-  speakingVideoUrl?: string;
-  certificateUrl?: string;
-  milestones?: { title: string; date: string; completed: boolean }[];
-  placement?: {
-    companyName: string;
-    city: string;
-    role: string;
-    placedAt: string;
-  };
+function SectionLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return (
+    <div className={`flex items-center gap-3 font-mono-ui text-[10px] font-bold uppercase tracking-[0.2em] ${light ? "text-[#a9d5c8]" : "text-[#d35f46]"}`}>
+      <span className={`h-px w-8 ${light ? "bg-[#a9d5c8]" : "bg-[#d35f46]"}`} />
+      {children}
+    </div>
+  );
 }
 
-const FALLBACK_STUDENTS: StudentPublicData[] = [
-  {
-    id: 1,
-    name: "Siti Rahmawati",
-    level: "B2",
-    cohort: "Cohort 2024-A",
-    status: "placed",
-    bio: "Lulusan B2 Pflege. Diterima di Universitätsklinikum Frankfurt am Main melalui jalur Ausbildung Keperawatan resmi.",
-    photoUrl: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=400&q=80",
-    targetProgram: "Ausbildung Keperawatan",
-    targetCity: "Frankfurt am Main",
-    startDate: "2024-01-10",
-    speakingScore: 92,
-    grammarScore: 88,
-    listeningScore: 90,
-    readingScore: 89,
-    speakingVideoUrl: "https://www.youtube.com",
-    certificateUrl: "#",
-    milestones: [
-      { title: "Lulus Goethe A1", date: "Maret 2024", completed: true },
-      { title: "Lulus Goethe A2", date: "Juni 2024", completed: true },
-      { title: "Lulus Goethe B1", date: "September 2024", completed: true },
-      { title: "Lulus Goethe B2 & Kontrak Kerja", date: "Desember 2024", completed: true },
-    ],
-    placement: {
-      companyName: "Universitätsklinikum Frankfurt",
-      city: "Frankfurt am Main",
-      role: "Pflegefachfrau",
-      placedAt: "2024-12-15",
-    },
-  },
-  {
-    id: 2,
-    name: "Ahmad Fauzi",
-    level: "B1",
-    cohort: "Cohort 2024-B",
-    status: "ready",
-    bio: "Peserta program Ausbildung Hotelfachmann & Gastronomie di München. Telah menyelesaikan simulasi wawancara kerja dan dokumen kontrak.",
-    photoUrl: "https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400&q=80",
-    targetProgram: "Ausbildung Perhotelan",
-    targetCity: "München, Bayern",
-    startDate: "2024-03-01",
-    speakingScore: 86,
-    grammarScore: 84,
-    listeningScore: 88,
-    readingScore: 85,
-    speakingVideoUrl: "https://www.youtube.com",
-    certificateUrl: "#",
-    milestones: [
-      { title: "Lulus Goethe A1", date: "Mei 2024", completed: true },
-      { title: "Lulus Goethe A2", date: "Agustus 2024", completed: true },
-      { title: "Lulus Goethe B1", date: "November 2024", completed: true },
-      { title: "Persiapan Ujian B2 & Wawancara", date: "Januari 2025", completed: false },
-    ],
-  },
-  {
-    id: 3,
-    name: "Nadia Anggraini",
-    level: "A2",
-    cohort: "Cohort 2024-C",
-    status: "ready",
-    bio: "Peserta program Au Pair di Köln. Sangat aktif dalam sesi percakapan sehari-hari dan pemahaman budaya keluarga Jerman.",
-    photoUrl: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=400&q=80",
-    targetProgram: "Au Pair Jerman",
-    targetCity: "Köln, NRW",
-    startDate: "2024-06-15",
-    speakingScore: 89,
-    grammarScore: 82,
-    listeningScore: 85,
-    readingScore: 84,
-    speakingVideoUrl: "https://www.youtube.com",
-    certificateUrl: "#",
-    milestones: [
-      { title: "Lulus Goethe A1", date: "Agustus 2024", completed: true },
-      { title: "Lulus Goethe A2", date: "Oktober 2024", completed: true },
-      { title: "Pencocokan Host Family & Visa", date: "Desember 2024", completed: true },
-    ],
-  },
-  {
-    id: 4,
-    name: "Reza Pratama",
-    level: "B1",
-    cohort: "Cohort 2024-B",
-    status: "training",
-    bio: "Mempersiapkan program FSJ (Freiwilliges Soziales Jahr) di Hamburg. Fokus pada terminologi sosial dan pelayanan lansia.",
-    photoUrl: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=400&q=80",
-    targetProgram: "FSJ / BFD",
-    targetCity: "Hamburg",
-    startDate: "2024-04-10",
-    speakingScore: 82,
-    grammarScore: 80,
-    listeningScore: 84,
-    readingScore: 81,
-    speakingVideoUrl: "https://www.youtube.com",
-    certificateUrl: "#",
-    milestones: [
-      { title: "Lulus Goethe A1", date: "Juni 2024", completed: true },
-      { title: "Lulus Goethe A2", date: "September 2024", completed: true },
-      { title: "Kelas Intensif B1", date: "Sedang Berlangsung", completed: false },
-    ],
-  },
-  {
-    id: 5,
-    name: "Dian Permata",
-    level: "B2",
-    cohort: "Cohort 2023-A",
-    status: "placed",
-    bio: "Perawat berlisensi lulusan B2 yang kini bertugas di Klinikum Stuttgart melalui jalur resmi G to G Pemerintah Indonesia - Jerman.",
-    photoUrl: "https://images.unsplash.com/photo-1594824813593-455b85efb7cb?w=400&q=80",
-    targetProgram: "G to G Perawat",
-    targetCity: "Stuttgart",
-    startDate: "2023-08-01",
-    speakingScore: 94,
-    grammarScore: 90,
-    listeningScore: 92,
-    readingScore: 91,
-    speakingVideoUrl: "https://www.youtube.com",
-    certificateUrl: "#",
-    milestones: [
-      { title: "Lulus Goethe B1", date: "Januari 2024", completed: true },
-      { title: "Lulus Goethe B2 Pflege", date: "Juni 2024", completed: true },
-      { title: "Penempatan Resmi Stuttgart", date: "September 2024", completed: true },
-    ],
-    placement: {
-      companyName: "Klinikum Stuttgart",
-      city: "Stuttgart, Baden-Württemberg",
-      role: "Gesundheits- und Krankenpflegerin",
-      placedAt: "2024-09-01",
-    },
-  },
-  {
-    id: 6,
-    name: "Budi Santoso",
-    level: "B2",
-    cohort: "Cohort 2024-A",
-    status: "ready",
-    bio: "Persiapan studi teknik mesin (Maschinenbau) di RWTH Aachen. Menguasai terminologi akademis sains dan teknik dalam bahasa Jerman.",
-    photoUrl: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=400&q=80",
-    targetProgram: "Studium / Kuliah",
-    targetCity: "Aachen",
-    startDate: "2024-02-15",
-    speakingScore: 90,
-    grammarScore: 92,
-    listeningScore: 89,
-    readingScore: 94,
-    speakingVideoUrl: "https://www.youtube.com",
-    certificateUrl: "#",
-    milestones: [
-      { title: "Lulus Goethe A1-A2", date: "April 2024", completed: true },
-      { title: "Lulus Goethe B1", date: "Juli 2024", completed: true },
-      { title: "Lulus Goethe B2", date: "November 2024", completed: true },
-      { title: "Penerimaan Studienkolleg/Universitas", date: "Januari 2025", completed: true },
-    ],
-  },
-];
-
 export default function StudentsPublic() {
-  const { t } = useLanguage();
-  const [students, setStudents] = useState<StudentPublicData[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [search, setSearch] = useState("");
-  const [levelFilter, setLevelFilter] = useState<string>("all");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [selectedStudent, setSelectedStudent] = useState<StudentPublicData | null>(null);
+  const { language, t } = useLanguage();
+  const [matchDetail, params] = useRoute("/kandidaten/:id");
 
+  const [search, setSearch] = useState("");
+  const [fieldFilter, setFieldFilter] = useState<string>("all");
+  const [levelFilter, setLevelFilter] = useState<string>("all");
+  const [certFilter, setCertFilter] = useState<string>("all");
+  const [interviewFilter, setInterviewFilter] = useState<string>("all");
+  const [selectedStudent, setSelectedStudent] = useState<PublicStudent | null>(null);
+
+  // Sync initial ?field= query param if linked from sector card
   useEffect(() => {
-    let mounted = true;
-    async function loadData() {
-      try {
-        const res = await fetch("/api/public/students");
-        if (res.ok) {
-          const data = await res.json();
-          if (mounted && Array.isArray(data)) {
-            // Map api student data
-            const enriched = data.map((item: any, idx: number) => {
-              return {
-                id: item.id || idx + 1,
-                name: item.name,
-                email: item.email,
-                level: item.level || "A1",
-                cohort: item.cohort || "Cohort 2024",
-                status: item.status || "training",
-                bio: item.bio || "Peserta program persiapan bahasa & vokasi Jerman Lernpfad Medan.",
-                photoUrl: item.photoUrl || "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=400&q=80",
-                targetProgram: item.targetProgram || "Ausbildung",
-                targetCity: item.placement?.city || item.targetCity || "Jerman",
-                startDate: item.startDate || "2024-01-01",
-                speakingScore: item.speakingScore || 85,
-                grammarScore: item.grammarScore || 85,
-                listeningScore: item.listeningScore || 85,
-                readingScore: item.readingScore || 85,
-                speakingVideoUrl: item.speakingVideoUrl,
-                certificateUrl: item.certificateUrl,
-                milestones: item.milestones || [],
-                placement: item.placement,
-              };
-            });
-            setStudents(enriched);
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load public students API", err);
-      } finally {
-        if (mounted) setIsLoading(false);
+    try {
+      const qs = new URLSearchParams(window.location.search);
+      const qField = qs.get("field");
+      if (qField) {
+        setFieldFilter(qField);
       }
+    } catch {
+      // ignore
     }
-    loadData();
-    return () => {
-      mounted = false;
-    };
   }, []);
 
-  const filteredStudents = useMemo(() => {
-    return students.filter((s) => {
-      const matchSearch =
-        !search.trim() ||
-        s.name.toLowerCase().includes(search.toLowerCase()) ||
-        (s.targetProgram && s.targetProgram.toLowerCase().includes(search.toLowerCase())) ||
-        (s.bio && s.bio.toLowerCase().includes(search.toLowerCase())) ||
-        (s.cohort && s.cohort.toLowerCase().includes(search.toLowerCase()));
+  useSEO({
+    title: `${t("candidates.title", "Unsere Kandidaten — Geprüfte Bewerberprofile")} — ICH LIEBE DEUTSCH MEDAN`,
+    description: t(
+      "candidates.subtitle",
+      "Öffentliche Kandidatenprofile mit ausdrücklicher Einwilligung – inklusive transparenter Unterscheidung zwischen Zertifikat und laufendem Sprachkurs."
+    ),
+    canonicalPath: matchDetail && params?.id ? `/kandidaten/${params.id}` : "/kandidaten",
+    lang: language,
+  });
 
-      const matchLevel = levelFilter === "all" || s.level === levelFilter;
-      const matchStatus = statusFilter === "all" || s.status === statusFilter;
+  const { data: students = [], isLoading } = useListPublicStudents({
+    field: fieldFilter !== "all" ? fieldFilter : undefined,
+    level: levelFilter !== "all" ? levelFilter : undefined,
+    hasCertificate: certFilter !== "all" ? certFilter : undefined,
+    onlineInterview: interviewFilter !== "all" ? interviewFilter : undefined,
+    search: search.trim() || undefined,
+  });
 
-      return matchSearch && matchLevel && matchStatus;
-    });
-  }, [students, search, levelFilter, statusFilter]);
+  // Auto-open modal when /kandidaten/:id matches a consented public student
+  useEffect(() => {
+    if (matchDetail && params?.id && students.length > 0) {
+      const idParam = params.id.toLowerCase();
+      const found = students.find(
+        (s) => String(s.id) === idParam || s.publicCode.toLowerCase() === idParam
+      );
+      if (found) {
+        setSelectedStudent(found);
+      }
+    }
+  }, [matchDetail, params?.id, students]);
 
   const stats = useMemo(() => {
     const total = students.length;
-    const active = students.filter((s) => s.status === "training").length;
-    const ready = students.filter((s) => s.status === "ready").length;
-    const placed = students.filter((s) => s.status === "placed").length;
-    return { total, active, ready, placed };
+    const certified = students.filter((s) => s.hasOfficialCertificate).length;
+    const interviewReady = students.filter((s) => s.onlineInterviewAvailable).length;
+    const b1b2 = students.filter((s) => s.level === "B1" || s.level === "B2").length;
+    return { total, certified, interviewReady, b1b2 };
   }, [students]);
 
-  const getStatusBadge = (status: StudentPublicData["status"]) => {
-    switch (status) {
-      case "placed":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-            <PlaneTakeoff size={12} />
-            {t("students.status_placed", "Telah di Jerman")}
-          </span>
-        );
-      case "ready":
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
-            <CheckCircle2 size={12} />
-            {t("students.status_ready", "Siap Penempatan")}
-          </span>
-        );
-      default:
-        return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
-            <Clock size={12} />
-            {t("students.status_in_progress", "Sedang Belajar")}
-          </span>
-        );
-    }
+  const clearFilters = () => {
+    setSearch("");
+    setFieldFilter("all");
+    setLevelFilter("all");
+    setCertFilter("all");
+    setInterviewFilter("all");
   };
 
-  const getLevelBadgeColor = (level: string) => {
-    switch (level) {
-      case "B2":
-        return "bg-[#1b5a9f] text-white";
-      case "B1":
-        return "bg-[#3377b5] text-white";
-      case "A2":
-        return "bg-[#6b9ec7] text-white";
-      default:
-        return "bg-[#8eaec9] text-white";
+  const hasActiveFilters =
+    Boolean(search) ||
+    fieldFilter !== "all" ||
+    levelFilter !== "all" ||
+    certFilter !== "all" ||
+    interviewFilter !== "all";
+
+  const renderCertificateBadge = (student: PublicStudent) => {
+    if (student.hasOfficialCertificate) {
+      const certLabel = `${t("candidates.badge_certified", "Zertifikat")} ${student.certificateType || ""} ${
+        student.certificateLevel || student.level
+      }`.trim();
+      return (
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#173d3a]/20 bg-[#e7f0e9] px-2.5 py-1 font-mono-ui text-[10px] font-bold text-[#173d3a]">
+          <Award size={12} className="text-[#d35f46]" />
+          {certLabel}
+        </span>
+      );
     }
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#f4c76b] bg-[#f4c76b]/35 px-2.5 py-1 font-mono-ui text-[10px] font-bold text-[#173d3a]">
+        <Clock size={12} className="text-[#d35f46]" />
+        {student.level} {t("candidates.badge_in_prep", "in Vorbereitung")}
+      </span>
+    );
+  };
+
+  const fallbackText =
+    language === "de" ? "Nach Absprache" : language === "en" ? "Upon request" : "Sesuai kesepakatan";
+
+  const isPflegeCandidate = (s: PublicStudent) => {
+    const text = `${s.ausbildungField || ""} ${s.desiredProfession || ""}`.toLowerCase();
+    return text.includes("pflege") || text.includes("perawat") || text.includes("nurs");
   };
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-[#1e293b] flex flex-col selection:bg-[#1b5a9f] selection:text-white">
-      <PublicNavbar />
+    <div className="min-h-[100dvh] flex flex-col overflow-hidden bg-[#f5eee3] text-[#173d3a] selection:bg-[#f4c76b] selection:text-[#173d3a]">
+      <PublicNavbar activeRoute="/kandidaten" />
 
-      {/* Hero Header */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#123862] via-[#1b5a9f] to-[#15467c] text-white pt-28 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-        <div className="max-w-6xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/20 text-xs font-semibold tracking-wide uppercase mb-4 text-[#dbeafe]">
-            <GraduationCap size={14} className="text-[#93c5fd]" />
-            {t("students.eyebrow", "Direktori Siswa & Kandidat Aktif")}
+      {/* Hero */}
+      <section className="border-b border-[#173d3a]/15 bg-[#173d3a] px-5 pb-16 pt-16 text-[#f5eee3] lg:px-8 lg:pt-20">
+        <div className="mx-auto max-w-[1240px]">
+          <SectionLabel light>{t("candidates.eyebrow", "Kandidatenverzeichnis (mit Einwilligung)")}</SectionLabel>
+          <div className="mt-6 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <h1 className="font-['Fraunces'] text-4xl font-medium leading-[.96] tracking-[-0.06em] sm:text-6xl">
+                {t("candidates.title", "Unsere Kandidaten — Vorbereitete Bewerberprofile")}
+              </h1>
+              <p className="mt-5 max-w-2xl text-[15px] leading-7 text-[#cbe0d8] sm:text-[16px]">
+                {t(
+                  "candidates.subtitle",
+                  "Profile von Teilnehmenden mit ausdrücklicher Einwilligung zur Veröffentlichung. Wir unterscheiden transparent zwischen bereits erworbenem Sprachzertifikat und laufendem Kursniveau."
+                )}
+              </p>
+            </div>
+            <Link
+              href="/fuer-unternehmen"
+              className="inline-flex w-fit items-center gap-2 rounded-full bg-[#d35f46] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#fff8ee] transition-transform hover:-translate-y-1"
+            >
+              {t("nav.b2b", "Für Unternehmen")} <ArrowUpRight size={15} />
+            </Link>
           </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight mb-4">
-            {t("students.title", "Data Siswa & Calon Talenta ke Jerman")}
-          </h1>
-          <p className="max-w-3xl mx-auto text-base sm:text-lg text-slate-200 leading-relaxed font-normal">
-            {t(
-              "students.subtitle",
-              "Daftar siswa bimbingan aktif di ICH LIEBE DEUTSCH MEDAN dengan rincian level bahasa Jerman (A1–B2), riwayat pencapaian, dan jalur target program ke Jerman."
-            )}
-          </p>
 
-          {/* Quick Stats Banner */}
-          <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-white">{stats.total}</div>
-              <div className="text-xs text-slate-200 mt-1 font-medium">{t("students.stat_total", "Total Siswa")}</div>
+          <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-2xl border border-[#a9c5bb]/25 bg-[#244f4a] p-4">
+              <div className="font-['Fraunces'] text-3xl font-semibold text-[#f4c76b]">{stats.total}</div>
+              <div className="mt-1 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#cbe0d8]">
+                {t("students.stat_total", "Öffentliche Profile")}
+              </div>
             </div>
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-amber-300">{stats.active}</div>
-              <div className="text-xs text-slate-200 mt-1 font-medium">{t("students.stat_active", "Aktif Belajar")}</div>
+            <div className="rounded-2xl border border-[#a9c5bb]/25 bg-[#244f4a] p-4">
+              <div className="font-['Fraunces'] text-3xl font-semibold text-[#9ccabc]">{stats.b1b2}</div>
+              <div className="mt-1 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#cbe0d8]">
+                B1 / B2 Fokus
+              </div>
             </div>
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-sky-300">{stats.ready}</div>
-              <div className="text-xs text-slate-200 mt-1 font-medium">{t("students.stat_ready", "Siap Berangkat")}</div>
+            <div className="rounded-2xl border border-[#a9c5bb]/25 bg-[#244f4a] p-4">
+              <div className="font-['Fraunces'] text-3xl font-semibold text-[#f5eee3]">{stats.certified}</div>
+              <div className="mt-1 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#cbe0d8]">
+                {t("candidates.cert_yes", "Mit Zertifikat")}
+              </div>
             </div>
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-4 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-emerald-300">{stats.placed}</div>
-              <div className="text-xs text-slate-200 mt-1 font-medium">{t("students.stat_placed", "Telah di Jerman")}</div>
+            <div className="rounded-2xl border border-[#a9c5bb]/25 bg-[#244f4a] p-4">
+              <div className="font-['Fraunces'] text-3xl font-semibold text-[#f4c76b]">{stats.interviewReady}</div>
+              <div className="mt-1 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#cbe0d8]">
+                {t("candidates.interview_yes", "Online-Interview möglich")}
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10">
-        {/* Search & Filter Bar */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-6 mb-8">
-          <div className="flex flex-col md:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+      {/* Main Content */}
+      <main className="mx-auto w-full max-w-[1240px] flex-1 px-5 py-12 lg:px-8">
+        {/* Filter Bar */}
+        <div className="mb-8 rounded-[1.5rem] border border-[#173d3a]/15 bg-white p-5 shadow-sm">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
+            <div className="relative lg:col-span-2">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#829891]" size={17} />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={t("students.search_placeholder", "Cari nama siswa, program target, atau kata kunci...")}
-                className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1b5a9f]/20 focus:border-[#1b5a9f] transition-all"
+                placeholder={t("candidates.search_placeholder", "Code (ILD-001), Wunschberuf oder Stärken suchen...")}
+                className="w-full rounded-xl border border-[#173d3a]/20 bg-[#f5eee3]/45 py-2.5 pl-10 pr-8 text-sm text-[#173d3a] outline-none focus:border-[#d35f46]"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch("")}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#829891] hover:text-[#d35f46]"
                 >
-                  <X size={16} />
+                  <X size={15} />
                 </button>
               )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              {/* Level Filter */}
-              <select
-                value={levelFilter}
-                onChange={(e) => setLevelFilter(e.target.value)}
-                className="px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1b5a9f] text-slate-700 font-medium"
-              >
-                <option value="all">{t("students.filter_all", "Semua Level")}</option>
-                <option value="A1">Level A1 (Grundstufe 1)</option>
-                <option value="A2">Level A2 (Grundstufe 2)</option>
-                <option value="B1">Level B1 (Mittelstufe 1)</option>
-                <option value="B2">Level B2 (Mittelstufe 2)</option>
-              </select>
+            <select
+              value={fieldFilter}
+              onChange={(e) => setFieldFilter(e.target.value)}
+              aria-label={t("candidates.filter_field", "Ausbildungsbereich")}
+              className="rounded-xl border border-[#173d3a]/20 bg-[#f5eee3]/45 px-3 py-2.5 text-sm font-medium text-[#173d3a] outline-none focus:border-[#d35f46]"
+            >
+              <option value="all">{t("candidates.field_all", "Alle Ausbildungsbereiche")}</option>
+              <option value="Pflege">Pflege</option>
+              <option value="Hotel und Gastronomie">Hotel & Gastronomie</option>
+              <option value="Logistik">Logistik</option>
+              <option value="Andere">{language === "id" ? "Bidang Lainnya" : language === "en" ? "Other Trades" : "Andere Berufe"}</option>
+            </select>
 
-              {/* Status Filter */}
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-[#1b5a9f] text-slate-700 font-medium"
-              >
-                <option value="all">{t("students.status_all", "Semua Status")}</option>
-                <option value="training">{t("students.status_in_progress", "Sedang Belajar")}</option>
-                <option value="ready">{t("students.status_ready", "Siap Penempatan")}</option>
-                <option value="placed">{t("students.status_placed", "Telah di Jerman")}</option>
-              </select>
+            <select
+              value={levelFilter}
+              onChange={(e) => setLevelFilter(e.target.value)}
+              aria-label={t("candidates.filter_level", "Deutsch-Niveau")}
+              className="rounded-xl border border-[#173d3a]/20 bg-[#f5eee3]/45 px-3 py-2.5 text-sm font-medium text-[#173d3a] outline-none focus:border-[#d35f46]"
+            >
+              <option value="all">{t("candidates.level_all", "Alle Niveaus")}</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+            </select>
 
-              {(search || levelFilter !== "all" || statusFilter !== "all") && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSearch("");
-                    setLevelFilter("all");
-                    setStatusFilter("all");
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
-                >
-                  <RotateCcw size={14} />
-                  Reset
-                </button>
-              )}
-            </div>
+            <select
+              value={certFilter}
+              onChange={(e) => setCertFilter(e.target.value)}
+              aria-label={t("candidates.filter_certificate", "Zertifikatsstatus")}
+              className="rounded-xl border border-[#173d3a]/20 bg-[#f5eee3]/45 px-3 py-2.5 text-sm font-medium text-[#173d3a] outline-none focus:border-[#d35f46]"
+            >
+              <option value="all">{t("candidates.cert_all", "Alle Zertifikatsstatus")}</option>
+              <option value="true">{t("candidates.cert_yes", "Zertifikat vorhanden")}</option>
+              <option value="false">{t("candidates.cert_no", "Kurs in Vorbereitung")}</option>
+            </select>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#173d3a]/10">
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-[#486961]">
+              <input
+                type="checkbox"
+                checked={interviewFilter === "true"}
+                onChange={(e) => setInterviewFilter(e.target.checked ? "true" : "all")}
+                className="h-4 w-4 accent-[#d35f46]"
+              />
+              {t("candidates.interview_yes", "Online-Vorstellungsgespräch möglich")}
+            </label>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#e7f0e9] px-3 py-1.5 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#173d3a] hover:bg-[#d35f46] hover:text-white"
+              >
+                <RotateCcw size={12} /> Reset
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Students Grid */}
-        {filteredStudents.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center max-w-md mx-auto">
-            <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-400">
-              <Search size={24} />
-            </div>
-            <h3 className="text-lg font-bold text-slate-800 mb-2">
-              {t("students.empty_title", "Tidak Ada Siswa yang Ditemukan")}
-            </h3>
-            <p className="text-sm text-slate-500 mb-6">
-              {t("students.empty_desc", "Silakan sesuaikan kata kunci pencarian atau filter yang digunakan.")}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setSearch("");
-                setLevelFilter("all");
-                setStatusFilter("all");
-              }}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#1b5a9f] hover:bg-[#15467c] rounded-xl transition-colors"
-            >
-              Hapus Semua Filter
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredStudents.map((student) => (
-              <div
-                key={student.id}
-                className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all duration-200 flex flex-col overflow-hidden group"
-              >
-                {/* Card Header & Photo */}
-                <div className="p-5 pb-4 border-b border-slate-100 flex items-start gap-4">
-                  <div className="relative shrink-0">
-                    <img
-                      src={
-                        student.photoUrl ||
-                        `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                          student.name
-                        )}&background=1b5a9f&color=fff&size=128`
-                      }
-                      alt={student.name}
-                      referrerPolicy="no-referrer"
-                      className="w-16 h-16 rounded-2xl object-cover border border-slate-200 shadow-sm"
-                    />
-                    <span
-                      className={`absolute -bottom-1 -right-1 px-1.5 py-0.5 rounded-md text-[10px] font-black tracking-wide ${getLevelBadgeColor(
-                        student.level
-                      )}`}
-                    >
-                      {student.level}
-                    </span>
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 mb-1">
-                      <h3 className="font-bold text-slate-900 text-base truncate group-hover:text-[#1b5a9f] transition-colors">
-                        {student.name}
-                      </h3>
-                    </div>
-                    <div className="text-xs text-slate-500 font-medium mb-2">{student.cohort}</div>
-                    <div>{getStatusBadge(student.status)}</div>
-                  </div>
-                </div>
-
-                {/* Card Body */}
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                  <p className="text-xs text-slate-600 leading-relaxed line-clamp-3">
-                    {student.bio || "Siswa bimbingan intensif persiapan bahasa dan keberangkatan ke Jerman."}
-                  </p>
-
-                  <div className="space-y-2 pt-2 border-t border-slate-100 text-xs">
-                    {student.targetProgram && (
-                      <div className="flex items-center justify-between text-slate-600">
-                        <span className="text-slate-400 font-medium">{t("students.card_target", "Target Program")}:</span>
-                        <span className="font-semibold text-slate-800 text-right truncate max-w-[170px]">
-                          {student.targetProgram}
-                        </span>
-                      </div>
-                    )}
-                    {student.targetCity && (
-                      <div className="flex items-center justify-between text-slate-600">
-                        <span className="text-slate-400 font-medium">{t("alumni.card_location", "Kota Target")}:</span>
-                        <span className="font-semibold text-slate-800 flex items-center gap-1">
-                          <MapPin size={12} className="text-[#1b5a9f]" />
-                          {student.targetCity}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setSelectedStudent(student)}
-                    className="w-full mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold text-[#1b5a9f] bg-slate-50 hover:bg-[#1b5a9f] hover:text-white border border-slate-200 hover:border-[#1b5a9f] rounded-xl transition-all duration-150"
-                  >
-                    <span>{t("students.card_details_btn", "Lihat Profil Lengkap")}</span>
-                    <ChevronRight size={14} />
-                  </button>
-                </div>
-              </div>
+        {/* Loading or Grid */}
+        {isLoading ? (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-72 animate-pulse rounded-[1.5rem] border border-[#173d3a]/10 bg-white/70 p-6" />
             ))}
           </div>
+        ) : students.length === 0 ? (
+          <div className="mx-auto max-w-lg rounded-[1.6rem] border border-[#173d3a]/15 bg-white p-10 text-center">
+            <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-full bg-[#e7f0e9] text-[#d35f46]">
+              <Search size={24} />
+            </div>
+            <h3 className="font-['Fraunces'] text-2xl font-semibold text-[#173d3a]">
+              {t("candidates.empty_title", "Keine passenden Kandidatenprofile gefunden")}
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[#66817a]">
+              {t(
+                "candidates.empty_desc",
+                "Bitte passen Sie die Filter an oder senden Sie uns Ihre Anforderungen direkt über «Für Unternehmen»."
+              )}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="rounded-full border border-[#173d3a] px-4 py-2 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#173d3a]"
+                >
+                  Filter zurücksetzen
+                </button>
+              )}
+              <Link
+                href="/fuer-unternehmen"
+                className="rounded-full bg-[#d35f46] px-5 py-2.5 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-white"
+              >
+                {t("nav.b2b", "Für Unternehmen")}
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {students.map((student) => {
+              const safePhoto = getSafeMediaUrl(student.photoUrl);
+              return (
+                <article
+                  key={student.id}
+                  className="group flex flex-col justify-between rounded-[1.5rem] border border-[#173d3a]/15 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-[#d35f46] hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        {safePhoto ? (
+                          <img
+                            src={safePhoto}
+                            alt={student.displayName}
+                            referrerPolicy="no-referrer"
+                            className="h-14 w-14 rounded-2xl border border-[#173d3a]/20 object-cover"
+                          />
+                        ) : (
+                          <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl border border-[#173d3a]/20 bg-[#f4c76b] font-['Fraunces'] text-lg font-semibold text-[#173d3a]">
+                            {student.initials}
+                          </div>
+                        )}
+                        <div>
+                          <span className="font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#d35f46]">
+                            {student.publicCode}
+                          </span>
+                          <h2 className="font-['Fraunces'] text-xl font-semibold leading-tight text-[#173d3a]">
+                            {student.displayName}
+                          </h2>
+                          <p className="text-xs font-medium text-[#66817a]">
+                            {student.ausbildungField || "Ausbildung"}
+                          </p>
+                        </div>
+                      </div>
+                      <span className="rounded-xl bg-[#173d3a] px-2.5 py-1 font-mono-ui text-xs font-bold text-[#f4c76b]">
+                        {student.level}
+                      </span>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {renderCertificateBadge(student)}
+                      {student.onlineInterviewAvailable && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#173d3a]/15 bg-[#f5eee3] px-2.5 py-1 font-mono-ui text-[10px] font-bold text-[#315c54]">
+                          <Video size={11} className="text-[#173d3a]" />
+                          {t("candidates.badge_online_interview", "Online-Interview")}
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="mt-4 line-clamp-3 text-xs leading-6 text-[#55736b]">
+                      {student.motivation || student.bio || student.strengths || fallbackText}
+                    </p>
+
+                    <div className="mt-4 space-y-1.5 border-t border-[#173d3a]/10 pt-3 text-xs">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#829891]">{t("candidates.card_profession", "Wunschberuf")}:</span>
+                        <span className="truncate font-semibold text-[#173d3a]">
+                          {student.desiredProfession || student.ausbildungField || fallbackText}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[#829891]">{t("candidates.card_availability", "Starttermin")}:</span>
+                        <span className="truncate font-semibold text-[#173d3a]">
+                          {student.desiredStart || fallbackText}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 flex gap-2 border-t border-[#173d3a]/10 pt-4">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedStudent(student)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border border-[#173d3a] px-3 py-2.5 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#173d3a] transition-colors hover:bg-[#173d3a] hover:text-[#f5eee3]"
+                    >
+                      {t("candidates.card_view_profile", "Bewerberprofil")}
+                    </button>
+                    <Link
+                      href={`/fuer-unternehmen?kandidat=${encodeURIComponent(student.publicCode)}`}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#d35f46] px-3.5 py-2.5 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-white transition-colors hover:bg-[#173d3a]"
+                    >
+                      {t("candidates.card_request", "Anfragen")} <ArrowRight size={13} />
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         )}
+
+        {/* Consent & Privacy Footer Notice */}
+        <div className="mt-12 flex items-start gap-3 rounded-[1.3rem] border border-[#173d3a]/15 bg-[#e7f0e9] p-5 text-xs leading-6 text-[#315c54]">
+          <ShieldCheck size={18} className="mt-0.5 shrink-0 text-[#d35f46]" />
+          <p>
+            {t(
+              "candidates.consent_footer",
+              "Hinweis zum Datenschutz: Die auf dieser Seite veröffentlichten Profile werden ausschließlich mit ausdrücklicher Einwilligung der jeweiligen Teilnehmenden angezeigt. Private Kontaktdaten (E-Mail, Telefon, Wohnadresse, Ausweisdaten) werden niemals öffentlich ausgegeben."
+            )}
+          </p>
+        </div>
       </main>
 
-      {/* Student Detail Modal */}
+      {/* 9-Section Applicant Profile Modal */}
       {selectedStudent && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-in fade-in duration-150">
-          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#173d3a]/65 p-4 backdrop-blur-sm">
+          <div className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-[1.7rem] border-2 border-[#173d3a] bg-[#f5eee3] shadow-2xl">
             {/* Modal Header */}
-            <div className="relative p-6 pb-5 bg-gradient-to-r from-[#123862] to-[#1b5a9f] text-white rounded-t-3xl flex items-start justify-between">
+            <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#173d3a]/15 bg-[#173d3a] p-6 text-[#f5eee3]">
               <div className="flex items-center gap-4">
-                <img
-                  src={
-                    selectedStudent.photoUrl ||
-                    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-                      selectedStudent.name
-                    )}&background=1b5a9f&color=fff&size=128`
-                  }
-                  alt={selectedStudent.name}
-                  referrerPolicy="no-referrer"
-                  className="w-16 h-16 rounded-2xl object-cover border-2 border-white/40 shadow-md"
-                />
-                <div>
-                  <div className="inline-block px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold text-white mb-1">
-                    Level {selectedStudent.level} · {selectedStudent.cohort}
+                {getSafeMediaUrl(selectedStudent.photoUrl) ? (
+                  <img
+                    src={getSafeMediaUrl(selectedStudent.photoUrl)}
+                    alt={selectedStudent.displayName}
+                    referrerPolicy="no-referrer"
+                    className="h-16 w-16 rounded-2xl border-2 border-[#f4c76b] object-cover"
+                  />
+                ) : (
+                  <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border-2 border-[#f4c76b] bg-[#d35f46] font-['Fraunces'] text-xl font-semibold text-[#fff8ee]">
+                    {selectedStudent.initials}
                   </div>
-                  <h2 className="text-xl font-bold">{selectedStudent.name}</h2>
-                  <p className="text-xs text-slate-200 mt-0.5">{selectedStudent.targetProgram || "Program Jerman"}</p>
+                )}
+                <div>
+                  <span className="font-mono-ui text-[10px] font-bold uppercase tracking-[0.16em] text-[#f4c76b]">
+                    {t("candidates.modal_title", "Bewerberprofil – Ausbildung in Deutschland")}
+                  </span>
+                  <h2 className="mt-1 font-['Fraunces'] text-2xl font-semibold text-white">
+                    {selectedStudent.publicCode} · {selectedStudent.displayName}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#cbe0d8]">
+                    {selectedStudent.ausbildungField || "Ausbildung"}
+                    {selectedStudent.desiredProfession ? ` · ${selectedStudent.desiredProfession}` : ""}
+                  </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedStudent(null)}
-                className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition-colors"
+                aria-label="Close"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-white hover:bg-white/20"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {/* Modal Content */}
-            <div className="p-6 space-y-6">
-              {/* Status and Location Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 bg-slate-50 rounded-2xl border border-slate-200/80">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-500 font-medium">Status:</span>
-                  {getStatusBadge(selectedStudent.status)}
+            {/* 9 Profile Sections */}
+            <div className="space-y-4 p-6">
+              <div className="grid gap-4 sm:grid-cols-2">
+                {/* 1. Sprachniveau */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_language", "1. Deutschkenntnisse")}
+                  </p>
+                  <p className="mt-2 font-['Fraunces'] text-2xl font-semibold text-[#173d3a]">
+                    Niveau {selectedStudent.level}
+                  </p>
+                  {selectedStudent.levelHistory && selectedStudent.levelHistory.length > 0 && (
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {selectedStudent.levelHistory.map((h, i) => (
+                        <span
+                          key={i}
+                          className="rounded-full bg-[#e7f0e9] px-2.5 py-0.5 text-[11px] font-semibold text-[#173d3a]"
+                        >
+                          {h.level} ({h.completedAt})
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                {selectedStudent.targetCity && (
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-                    <MapPin size={14} className="text-[#1b5a9f]" />
-                    {selectedStudent.targetCity}
-                  </div>
-                )}
+
+                {/* 2. Zertifikatsstatus */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_certificate", "2. Zertifikatsstatus")}
+                  </p>
+                  <div className="mt-2">{renderCertificateBadge(selectedStudent)}</div>
+                  {selectedStudent.certificateDate && (
+                    <p className="mt-2 text-xs text-[#66817a]">
+                      Datum: {selectedStudent.certificateDate}
+                    </p>
+                  )}
+                  {getSafeHref(selectedStudent.certificateUrl, "") && (
+                    <a
+                      href={getSafeHref(selectedStudent.certificateUrl)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-[#d35f46] hover:underline"
+                    >
+                      <FileCheck size={13} /> Nachweis ansehen <ExternalLink size={12} />
+                    </a>
+                  )}
+                </div>
+
+                {/* 3. Schulbildung */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_school", "3. Schulbildung")}
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-[#173d3a]">
+                    {selectedStudent.schoolDegree || fallbackText}
+                  </p>
+                  {selectedStudent.schoolGraduationYear && (
+                    <p className="mt-1 text-xs text-[#66817a]">
+                      Abschlussjahr / Tahun Lulus: {selectedStudent.schoolGraduationYear}
+                    </p>
+                  )}
+                </div>
+
+                {/* 4. Praktische Erfahrung */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_experience", "4. Praktische Erfahrung / Orientierung")}
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-[#486961]">
+                    {selectedStudent.experienceNotes || fallbackText}
+                  </p>
+                </div>
+
+                {/* 5. Persönliche Stärken */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_strengths", "5. Persönliche Stärken")}
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-[#486961]">
+                    {selectedStudent.strengths || fallbackText}
+                  </p>
+                </div>
+
+                {/* 7. Verfügbarkeit & Online-Interview */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_availability", "7. Verfügbarkeit & Online-Interview")}
+                  </p>
+                  <p className="mt-2 text-sm font-semibold text-[#173d3a]">
+                    {selectedStudent.desiredStart || fallbackText}
+                  </p>
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-medium text-[#486961]">
+                    <UserCheck size={14} className="text-[#d35f46]" />
+                    {selectedStudent.onlineInterviewAvailable
+                      ? t("candidates.interview_yes", "Online-Vorstellungsgespräch möglich")
+                      : fallbackText}
+                  </p>
+                </div>
               </div>
 
-              {/* Bio & Background */}
-              <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
-                  {t("students.modal_bio", "Biografi & Rencana Karier")}
-                </h4>
-                <p className="text-sm text-slate-700 leading-relaxed bg-white border border-slate-100 p-4 rounded-2xl">
-                  {selectedStudent.bio || "Sedang menempuh persiapan bahasa Jerman intensif bersama pengajar bersertifikat UNIMED & berpengalaman 6 tahun di Jerman."}
+              {/* 6. Motivation */}
+              <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                  {t("candidates.sec_motivation", "6. Motivation")}
+                </p>
+                <p className="mt-2 text-sm leading-6 text-[#486961]">
+                  {selectedStudent.motivation || selectedStudent.bio || fallbackText}
                 </p>
               </div>
 
-              {/* Milestones / Language Progression */}
-              {selectedStudent.milestones && selectedStudent.milestones.length > 0 && (
-                <div>
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
-                    {t("students.modal_level_progress", "Perkembangan Tingkat Bahasa")}
-                  </h4>
-                  <div className="space-y-2.5">
-                    {selectedStudent.milestones.map((m, idx) => (
-                      <div
-                        key={idx}
-                        className="flex items-center justify-between p-3 rounded-xl border border-slate-100 bg-slate-50/70 text-xs"
-                      >
-                        <div className="flex items-center gap-2.5 font-medium text-slate-800">
-                          {m.completed ? (
-                            <CheckCircle2 size={16} className="text-emerald-500 shrink-0" />
-                          ) : (
-                            <Clock size={16} className="text-amber-500 shrink-0" />
-                          )}
-                          <span>{m.title}</span>
-                        </div>
-                        <span className="text-slate-500 font-medium text-[11px]">{m.date}</span>
-                      </div>
-                    ))}
-                  </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {/* 8. Unterlagenstatus */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_documents", "8. Unterlagenstatus")}
+                  </p>
+                  <p className="mt-2 text-sm font-medium text-[#173d3a]">
+                    {selectedStudent.documentsStatus || fallbackText}
+                  </p>
+                  {selectedStudent.visaStatus && (
+                    <p className="mt-1 text-xs text-[#66817a]">Status: {selectedStudent.visaStatus}</p>
+                  )}
+                </div>
+
+                {/* 9. Vorstellungsvideo / Hinweise */}
+                <div className="rounded-2xl border border-[#173d3a]/15 bg-white p-4">
+                  <p className="font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#d35f46]">
+                    {t("candidates.sec_media", "9. Vorstellungsvideo / Hinweise")}
+                  </p>
+                  {getSafeHref(selectedStudent.speakingVideoUrl, "") ? (
+                    <a
+                      href={getSafeHref(selectedStudent.speakingVideoUrl)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#e7f0e9] px-4 py-2 text-xs font-bold text-[#173d3a] hover:bg-[#173d3a] hover:text-white"
+                    >
+                      <Video size={14} className="text-[#d35f46]" /> Vorstellungsvideo öffnen <ExternalLink size={12} />
+                    </a>
+                  ) : (
+                    <p className="mt-2 text-xs text-[#66817a]">{fallbackText}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Pflege Recognition Notice */}
+              {isPflegeCandidate(selectedStudent) && (
+                <div className="flex items-start gap-2.5 rounded-2xl border border-[#f4c76b] bg-[#f4c76b]/25 p-4 text-xs leading-5 text-[#173d3a]">
+                  <Info size={16} className="mt-0.5 shrink-0 text-[#d35f46]" />
+                  <p>
+                    {t(
+                      "candidates.nursing_note",
+                      "Hinweis für Pflegeberufe: Soweit gesetzlich erforderlich, gelten die jeweiligen deutschen Anerkennungs- und Behördenregelungen (Anerkennung)."
+                    )}
+                  </p>
                 </div>
               )}
 
-              {/* Placement Details if Placed */}
-              {selectedStudent.placement && (
-                <div className="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-                  <div className="flex items-center gap-2 text-emerald-800 font-bold text-xs uppercase tracking-wide mb-2">
-                    <PlaneTakeoff size={15} />
-                    <span>Penempatan Resmi di Jerman</span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <span className="text-emerald-600 block">Institusi / Rumah Sakit:</span>
-                      <span className="font-semibold text-slate-800">{selectedStudent.placement.companyName}</span>
-                    </div>
-                    <div>
-                      <span className="text-emerald-600 block">Posisi / Profesi:</span>
-                      <span className="font-semibold text-slate-800">{selectedStudent.placement.role}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* Actions */}
-              <div className="pt-2 flex flex-col sm:flex-row gap-3">
-                <a
-                  href={`https://wa.me/6282127324453?text=Halo%20Ich%20Liebe%20Deutsch%20Medan,%20saya%20tertarik%20dengan%20informasi%20program%20dan%20kandidat%20siswa%20${encodeURIComponent(
-                    selectedStudent.name
-                  )}.`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-sm transition-colors"
+              {/* Modal Footer CTA */}
+              <div className="flex flex-col gap-3 pt-2 sm:flex-row">
+                <Link
+                  href={`/fuer-unternehmen?kandidat=${encodeURIComponent(selectedStudent.publicCode)}`}
+                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#d35f46] px-6 py-3.5 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-white transition-colors hover:bg-[#173d3a]"
                 >
-                  <MessageCircle size={16} />
-                  <span>{t("students.modal_contact_wa", "Konsultasi Profil via WhatsApp")}</span>
-                </a>
+                  {t("candidates.request_cta", "Kandidat für Vorstellungsgespräch anfragen")} <ArrowRight size={15} />
+                </Link>
                 <button
                   type="button"
                   onClick={() => setSelectedStudent(null)}
-                  className="px-5 py-3 text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors"
+                  className="rounded-full border border-[#173d3a]/30 bg-white px-6 py-3.5 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-[#173d3a] hover:bg-[#e7f0e9]"
                 >
-                  Tutup
+                  {language === "de" ? "Schließen" : language === "en" ? "Close" : "Tutup"}
                 </button>
               </div>
             </div>

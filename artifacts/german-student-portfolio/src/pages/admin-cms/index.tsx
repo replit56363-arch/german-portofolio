@@ -13,43 +13,67 @@ import {
   Compass,
   LayoutTemplate,
   ExternalLink,
-  Edit3,
   Sparkles,
   Layers,
   ArrowRight,
   SlidersHorizontal,
+  UserCheck,
+  Scale,
+  Inbox,
 } from "lucide-react";
 
 export default function CmsOverviewPage() {
-  const { data: cmsData, isLoading } = useCms();
+  const { data: cmsData } = useCms();
 
   const pages = [
     {
       id: "home",
       title: "Halaman Utama (Beranda)",
-      description: "Hero banner, statistik program, kartu Ausbildung & Studi, 4 langkah alur persiapan.",
+      description: "Hero banner, bagian B2B Für deutsche Ausbildungsunternehmen, statistik (dengan toggle), program, dan alur.",
       path: "/admin/cms/home",
       publicPath: "/",
       icon: Home,
       color: "bg-[#eaf3fa] text-[#1b5a9f] border-[#c2dcf0]",
       badge: "Utama",
-      count: `${cmsData?.home?.stats?.length || 4} Stat · ${cmsData?.home?.programCards?.length || 2} Program`,
+      count: `${cmsData?.home?.stats?.filter((s: any) => s.visible !== false).length || 0} Stat Aktif · ${cmsData?.home?.programCards?.length || 5} Program`,
+    },
+    {
+      id: "partner",
+      title: "Untuk Perusahaan (B2B)",
+      description: "Halaman khusus HR & Ausbildungsleiter Jerman, 4 sektor tantangan, alur kerja sama, dan form inquiry.",
+      path: "/admin/cms/partner",
+      publicPath: "/fuer-unternehmen",
+      icon: Users,
+      color: "bg-[#edf1f8] text-[#345885] border-[#cbd8eb]",
+      badge: "B2B Jerman",
+      count: `${cmsData?.partner?.challenges?.length || 4} Sektor · Form Inquiry`,
+    },
+    {
+      id: "founder",
+      title: "Profil Pendiri (Gründerin)",
+      description: "Profil lulusan Pendidikan Bahasa Jerman UNIMED & 6 tahun pengalaman tinggal serta Ausbildung di Jerman.",
+      path: "/admin/cms/founder",
+      publicPath: "/ueber-die-gruenderin",
+      icon: UserCheck,
+      color: "bg-[#fbeee6] text-[#b4532c] border-[#f5d5bf]",
+      badge: "Kredibilitas",
+      count: `${cmsData?.founder?.storyParagraphs?.length || 3} Paragraf Cerita`,
     },
     {
       id: "students",
-      title: "Halaman Data Siswa",
-      description: "Daftar siswa & kandidat aktif, level bahasa (A1–B2), angkatan, status dan penempatan ke Jerman.",
+      title: "Halaman Kandidat Publik",
+      description: "Pengaturan teks direktori kandidat B1–B2 (/kandidaten) yang hanya menampilkan siswa dengan persetujuan publik.",
       path: "/admin/cms/students",
-      publicPath: "/siswa",
+      publicPath: "/kandidaten",
       icon: Users,
       color: "bg-[#eff6ff] text-[#1e40af] border-[#bfdbfe]",
-      badge: "Data Siswa",
-      count: "Direktori & Filter Level",
+      badge: "Kandidat B2B",
+      count: "Filter Bidang & Sertifikat",
     },
     {
       id: "alumni",
       title: "Halaman Foto Alumni",
-      description: "Dokumentasi foto nyata para alumni di Jerman, program Ausbildung/Au Pair/FSJ/G to G/Kuliah.",
+      description: "Dokumentasi alumni di Jerman dengan kontrol persetujuan (consent), tahun kursus, level Jerman, dan status.",
       path: "/admin/cms/alumni",
       publicPath: "/alumni",
       icon: Sparkles,
@@ -60,7 +84,7 @@ export default function CmsOverviewPage() {
     {
       id: "classrooms",
       title: "Halaman Ruangan Kelas",
-      description: "Sarana belajar ber-AC, lab multimedia audio Hören Goethe-Institut, smart screen TV kampus Medan Polonia.",
+      description: "Sarana belajar ber-AC, lab audio-visual Hörverstehen, smart screen TV kampus Medan Polonia.",
       path: "/admin/cms/classrooms",
       publicPath: "/ruangan-kelas",
       icon: Layers,
@@ -71,7 +95,7 @@ export default function CmsOverviewPage() {
     {
       id: "news",
       title: "Halaman Berita",
-      description: "Daftar artikel kabar terkini, filter kategori (Media, Partner, Program), sorotan featured.",
+      description: "Daftar artikel kabar terkini, kategori (Program, Ausbildung, Tips Bahasa), sorotan featured.",
       path: "/admin/cms/news",
       publicPath: "/berita",
       icon: Newspaper,
@@ -81,32 +105,32 @@ export default function CmsOverviewPage() {
     },
     {
       id: "media",
-      title: "Halaman Media & TV",
-      description: "Liputan stasiun TV Jerman (stern TV, ZDF, Spiegel TV), video wawancara & dokumenter.",
+      title: "Halaman Media & Video",
+      description: "Video suasana belajar, edukasi Ausbildung, dan dokumentasi persiapan bahasa Jerman.",
       path: "/admin/cms/media",
       publicPath: "/media",
       icon: Tv,
       color: "bg-[#e2f7f3] text-[#1c7866] border-[#bfece2]",
-      badge: "Liputan",
-      count: `${cmsData?.media?.items?.length || 0} Liputan Video`,
+      badge: "Dokumentasi",
+      count: `${cmsData?.media?.items?.length || 0} Video`,
     },
     {
       id: "services",
-      title: "Halaman Layanan",
-      description: "Alur kerja interaktif 7 tahap (dari rekrutmen hingga kedatangan di Jerman), benefit partner.",
+      title: "Halaman Program Kursus",
+      description: "5 program persiapan ke Jerman (Ausbildung, Au Pair, FSJ/BFD, G to G, Kuliah) dan syaratnya.",
       path: "/admin/cms/services",
       publicPath: "/layanan",
       icon: Briefcase,
       color: "bg-[#fdf4db] text-[#936b0d] border-[#fae7b1]",
-      badge: "Alur 7 Tahap",
-      count: `${cmsData?.services?.stages?.length || 7} Tahap Alur`,
+      badge: "5 Program",
+      count: `${cmsData?.services?.stages?.length || 5} Program Kursus`,
     },
     {
       id: "medan",
-      title: "Halaman Medan",
-      description: "Informasi kantor resmi Jl. Ternak II No. 39 Medan Polonia, jam kerja, kontak telepon, WhatsApp, dan email.",
+      title: "Halaman Tentang Lembaga (Medan)",
+      description: "Informasi kampus Jl. Ternak II No. 39 Medan Polonia, jam kerja, WhatsApp, email, dan nomor izin (opsional).",
       path: "/admin/cms/medan",
-      publicPath: "/medan",
+      publicPath: "/jakarta",
       icon: MapPin,
       color: "bg-[#fbeee6] text-[#b4532c] border-[#f5d5bf]",
       badge: "Kantor & Kontak",
@@ -115,51 +139,51 @@ export default function CmsOverviewPage() {
     {
       id: "references",
       title: "Halaman Referensi",
-      description: "Kisah nyata keberhasilan siswa, juara kompetisi di Jerman, quote inspiratif.",
+      description: "Pengalaman nyata pendiri dan perjalanan alumni belajar bahasa serta beradaptasi di Jerman.",
       path: "/admin/cms/references",
       publicPath: "/referensi",
       icon: Trophy,
       color: "bg-[#fbf4d9] text-[#8e6810] border-[#f5e49f]",
-      badge: "Prestasi",
-      count: `${cmsData?.references?.stories?.length || 0} Kisah Keberhasilan`,
+      badge: "Referensi",
+      count: `${cmsData?.references?.stories?.length || 0} Kisah`,
     },
     {
       id: "placements",
-      title: "Halaman Penempatan Berhasil",
-      description: "4 pilar jaminan penempatan siswa, verifikasi perusahaan di Jerman, pendampingan.",
+      title: "Halaman Tahapan Persiapan",
+      description: "4 tahap pendampingan terstruktur menuju Jerman secara transparan dan realistis.",
       path: "/admin/cms/placements",
       publicPath: "/penempatan-berhasil",
       icon: CheckCircle2,
       color: "bg-[#eaf4eb] text-[#2c753b] border-[#cce8d0]",
-      badge: "Karier",
-      count: `${cmsData?.placements?.steps?.length || 4} Pilar Penempatan`,
+      badge: "Alur Persiapan",
+      count: `${cmsData?.placements?.steps?.length || 4} Tahap`,
     },
     {
-      id: "partner",
-      title: "Halaman Untuk Partner (AG-Anfrage)",
-      description: "Informasi B2B kemitraan perusahaan Jerman, kontak perwakilan (Wolfgang Nickel).",
-      path: "/admin/cms/partner",
-      publicPath: "/ag-anfrage",
-      icon: Users,
-      color: "bg-[#edf1f8] text-[#345885] border-[#cbd8eb]",
-      badge: "Kemitraan",
-      count: "Perwakilan & B2B Inquiry",
+      id: "legal",
+      title: "Legal (Impressum & Datenschutz)",
+      description: "Lengkapi data pemilik, bentuk badan hukum, dan kebijakan privasi B2B sesuai standar Jerman.",
+      path: "/admin/cms/legal",
+      publicPath: "/impressum",
+      icon: Scale,
+      color: "bg-[#eef2ff] text-[#3730a3] border-[#c7d2fe]",
+      badge: "Wajib Diisi",
+      count: "Impressum & Datenschutz",
     },
     {
       id: "logos",
       title: "Infinite Logo Slider (Partner)",
-      description: "Upload logo mitra/klien/sponsor dari perangkat, atur kecepatan gerak otomatis deretan logo di beranda.",
+      description: "Upload logo mitra/rekanan dari perangkat dan atur kecepatan gerak otomatis di beranda.",
       path: "/admin/cms/logos",
       publicPath: "/",
       icon: SlidersHorizontal,
       color: "bg-[#eaf5f0] text-[#1c6a46] border-[#bce2d0]",
       badge: "Slider Otomatis",
-      count: `${cmsData?.logos?.items?.length || 8} Logo Partner`,
+      count: `${cmsData?.logos?.items?.length || 0} Logo Partner`,
     },
     {
       id: "navbar",
       title: "Navbar & Navigasi Header",
-      description: "Pengaturan link menu header, visibilitas tombol, label logo, dan tombol CTA Masuk Portal.",
+      description: "Pengaturan link menu header, visibilitas tombol, label logo, dan tombol CTA Untuk Perusahaan.",
       path: "/admin/cms/navbar",
       publicPath: "/",
       icon: Compass,
@@ -170,13 +194,13 @@ export default function CmsOverviewPage() {
     {
       id: "footer",
       title: "Footer & Kaki Halaman",
-      description: "Pengaturan link footer, teks copyright, informasi kontak cepat, tautan akun media sosial.",
+      description: "Pengaturan link footer (termasuk Impressum/Datenschutz), teks copyright, kontak, dan medsos.",
       path: "/admin/cms/footer",
       publicPath: "/",
       icon: LayoutTemplate,
       color: "bg-[#edf1f5] text-[#37526d] border-[#ccd9e6]",
       badge: "Global Footer",
-      count: `${cmsData?.footer?.links?.length || 6} Link · ${cmsData?.footer?.socialLinks?.length || 3} Medsos`,
+      count: `${cmsData?.footer?.links?.length || 12} Link · ${cmsData?.footer?.socialLinks?.length || 3} Medsos`,
     },
   ];
 
@@ -190,16 +214,22 @@ export default function CmsOverviewPage() {
               <span className="rounded-md bg-white/20 px-2.5 py-0.5 font-mono text-xs font-bold text-white uppercase tracking-wider backdrop-blur-sm">
                 CMS Studio
               </span>
-              <span className="text-xs text-white/80">· Manajemen Konten Publik</span>
+              <span className="text-xs text-white/80">· Manajemen Konten & B2B Publik</span>
             </div>
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
               Pusat Pengelolaan Konten Website (CMS)
             </h1>
             <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
-              Kelola, perbarui, dan sesuaikan semua teks, gambar, artikel berita, liputan TV, tahapan alur layanan, serta navigasi publik secara langsung dan instan.
+              Kelola seluruh halaman publik termasuk halaman B2B perusahaan Jerman, profil pendiri, legalitas Impressum/Datenschutz, katalog kandidat ber-consent, dan inbox Anfragen.
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap shrink-0 items-center gap-2">
+            <Link
+              to="/admin/inquiries"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#f4bf68] px-4 py-2.5 text-xs font-bold text-[#1c324f] shadow hover:bg-[#eab256]"
+            >
+              <Inbox size={14} /> Anfragen Perusahaan
+            </Link>
             <Link
               to="/"
               target="_blank"

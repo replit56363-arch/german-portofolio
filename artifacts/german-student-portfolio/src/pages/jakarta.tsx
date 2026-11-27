@@ -18,6 +18,7 @@ import {
 import { Link } from "wouter";
 import { useCmsSection } from "@/lib/use-cms";
 import { useLanguage } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
 import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 
@@ -68,9 +69,20 @@ export default function Jakarta() {
   const { language, t } = useLanguage();
   const { data: cmsData } = useCmsSection("jakarta");
 
-  useEffect(() => {
-    document.title = `${t("about.eyebrow", "Tentang ICH LIEBE DEUTSCH MEDAN")} — ICH LIEBE DEUTSCH MEDAN`;
-  }, [language, t]);
+  const pageTitle = t("about.title", "ICH LIEBE DEUTSCH MEDAN");
+  const pageDesc = t(
+    "about.description",
+    "Lembaga kursus bahasa Jerman di Medan Polonia yang mempersiapkan peserta secara bahasa (A1–B2), budaya kerja, dan kesiapan wawancara menuju Jerman."
+  );
+
+  useSEO({
+    title: `${pageTitle} — ICH LIEBE DEUTSCH MEDAN`,
+    description: pageDesc,
+    canonicalPath: "/jakarta",
+    lang: language,
+  });
+
+  const licenseNumber = (cmsData?.legalLicenseNumber || "").trim();
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -99,12 +111,12 @@ export default function Jakarta() {
     [
       "02",
       t("about_page.step2_title", "Pelatihan Bahasa Terstruktur"),
-      t("about_page.step2_text", "Materi A1 hingga B1/B2 berstandar Goethe-Institut dengan kelas interaktif dan intensif langsung di Medan."),
+      t("about_page.step2_text", "Materi A1 hingga B1/B2 untuk persiapan menghadapi ujian bahasa yang diakui (Goethe-Zertifikat, telc) langsung di Medan."),
     ],
     [
       "03",
-      t("about_page.step3_title", "Penghubung Peluang Resmi"),
-      t("about_page.step3_text", "Bimbingan berkas, kontrak kerja resmi Jerman, hingga pengurusan visa nasional dan pembekalan budaya."),
+      t("about_page.step3_title", "Persiapan Lamaran & Wawancara"),
+      t("about_page.step3_text", "Bimbingan berkas lamaran, simulasi wawancara online dengan perusahaan di Jerman, serta pembekalan budaya kerja."),
     ],
   ];
 
@@ -123,9 +135,15 @@ export default function Jakarta() {
               {t("about.title", "Tempat Pertama untuk Memulai Langkah ke Jerman.")}
             </h1>
             <p className="mt-7 max-w-xl text-[17px] leading-8 text-[#55736b]">
-              {t("about.description", "Kami adalah lembaga kursus bahasa Jerman terdaftar di Medan yang membantu mempersiapkan kemampuan bahasa & kemandirian hidup di Jerman. Didirikan tahun 2024 oleh alumni UNIMED dengan 6 tahun pengalaman hidup di Jerman.")}
+              {pageDesc}
             </p>
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+            {licenseNumber && (
+              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#173d3a]/20 bg-white px-3.5 py-1.5 font-mono-ui text-[10px] font-bold uppercase tracking-wider text-[#173d3a]">
+                <ShieldCheck size={14} className="text-[#d35f46]" />
+                {licenseNumber}
+              </div>
+            )}
+            <div className="mt-9 flex flex-wrap gap-3 sm:items-center">
               <a
                 href="https://wa.me/6282127324453?text=Halo%20ICH%20LIEBE%20DEUTSCH%20MEDAN,%20saya%20ingin%20konsultasi%20program%20kursus%20bahasa%20Jerman"
                 target="_blank"
@@ -134,9 +152,12 @@ export default function Jakarta() {
               >
                 <MessageCircle size={16} /> WhatsApp: 082127324453
               </a>
-              <a href="#formulir" className="inline-flex w-fit items-center gap-2 px-3 py-3 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-[#486961] hover:text-[#d35f46]">
-                {t("about.form_submit", "Kirim Pesan Sekarang")} <ArrowUpRight size={16} />
-              </a>
+              <Link href="/ueber-die-gruenderin" className="inline-flex w-fit items-center gap-2 rounded-full border border-[#173d3a] px-4 py-3.5 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-[#173d3a] hover:bg-[#173d3a] hover:text-[#f5eee3]">
+                {t("hero.founder_link", "Profil Pendiri")} <ArrowUpRight size={15} />
+              </Link>
+              <Link href="/fuer-unternehmen" className="inline-flex w-fit items-center gap-2 px-3 py-3 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-[#486961] hover:text-[#d35f46]">
+                {t("nav.b2b", "Untuk Perusahaan")} <ArrowUpRight size={16} />
+              </Link>
             </div>
           </div>
           <JakartaArtwork />
@@ -258,7 +279,7 @@ export default function Jakarta() {
               <h3 className="mt-12 font-['Fraunces'] text-3xl font-semibold">{cmsData?.officeJakarta?.name || "ICH LIEBE DEUTSCH MEDAN"}</h3>
               <p className="mt-4 max-w-sm text-sm leading-6 text-[#4f6b64]">
                 {cmsData?.officeJakarta?.address || "Jl. Ternak II No. 39, Medan Polonia, Kota Medan, Sumatera Utara"}<br />
-                {t("about_page.legal_status", "Lembaga Kursus Terdaftar & Berizin Resmi (2024)")}
+                {licenseNumber || t("about_page.legal_status", "Berdiri sejak 2024 di Medan Polonia")}
               </p>
               <a href={`tel:${cmsData?.officeJakarta?.phone || "082127324453"}`} className="mt-7 inline-flex items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] hover:text-[#d35f46]">
                 <Phone size={14} /> {cmsData?.officeJakarta?.phone || "082127324453"}
@@ -266,9 +287,9 @@ export default function Jakarta() {
             </article>
             <article className="rounded-[1.4rem] bg-[#e7f0e9] p-7">
               <Building2 size={22} className="text-[#d35f46]" />
-              <h3 className="mt-12 font-['Fraunces'] text-3xl font-semibold">{t("about_page.curriculum_title", "Konsultasi & Informasi Kursus")}</h3>
+              <h3 className="mt-12 font-['Fraunces'] text-3xl font-semibold">{t("about_page.curriculum_title", "Fokus Kurikulum")}</h3>
               <p className="mt-4 max-w-sm text-sm leading-6 text-[#66817a]">
-                {t("about_page.curriculum_desc", "Kurikulum Bahasa Jerman A1-B2 Goethe Standard, Bimbingan 5 Program Resmi, Didirikan oleh Sarjana UNIMED (6 Tahun di Jerman).")}
+                {t("about_page.curriculum_desc", "Bahasa Jerman A1–B2 (persiapan Goethe-Zertifikat & telc), etos kerja Jerman, dipimpin oleh Sarjana UNIMED (6 Tahun di Jerman).")}
               </p>
               <a href="mailto:ichliebedtschmedan@gmail.com" className="mt-7 inline-flex items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] hover:text-[#d35f46]">
                 <Mail size={14} /> ichliebedtschmedan@gmail.com

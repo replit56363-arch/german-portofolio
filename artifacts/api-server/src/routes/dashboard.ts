@@ -15,9 +15,11 @@ router.get("/dashboard/summary", requireAdmin, async (_request, response) => {
     placed: rows.filter((row) => row.cohort === period && row.status === "placed").length,
   }));
   const placedStudents = rows.filter((row) => row.status === "placed").length;
+  const readyPublicConsent = rows.filter((row) => Boolean(row.publicConsent)).length;
   response.json({
     totalStudents: rows.length,
     readyToPlace: rows.filter((row) => row.status === "ready").length,
+    readyPublicConsent,
     placedStudents,
     placementRate: rows.length ? Math.round((placedStudents / rows.length) * 1000) / 10 : 0,
     byLevel,

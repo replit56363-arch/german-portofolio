@@ -18,6 +18,7 @@ import {
 import { Link } from "wouter";
 import { useCmsSection } from "@/lib/use-cms";
 import { useLanguage, type Language } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
 import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 
@@ -44,7 +45,7 @@ const localizedStages: Record<Language, ServiceStage[]> = {
       number: "02",
       title: "Kursus Bahasa Jerman Terarah",
       shortTitle: "Tahap 02",
-      description: "Pelatihan intensif tingkat A1 hingga B1/B2 berstandar Goethe-Institut dengan metode komunikatif langsung dari lulusan UNIMED.",
+      description: "Pelatihan intensif tingkat A1 hingga B1/B2 serta persiapan menghadapi ujian sertifikasi diakui (Goethe-Zertifikat, telc), dipandu lulusan UNIMED.",
       icon: Languages,
       tone: "sea",
     },
@@ -58,9 +59,9 @@ const localizedStages: Record<Language, ServiceStage[]> = {
     },
     {
       number: "04",
-      title: "Kontrak Resmi & Pengajuan Visa",
+      title: "Persiapan Kontrak & Visa",
       shortTitle: "Tahap 04",
-      description: "Penerbitan kontrak Ausbildung resmi, pengurusan dokumen kedutaan, asuransi kesehatan, dan pengajuan visa nasional Jerman.",
+      description: "Pendampingan penyiapan dokumen kontrak (Ausbildungsvertrag) dan persiapan pengajuan visa. Keputusan akhir berada di tangan Kedutaan dan otoritas Jerman.",
       icon: ShieldCheck,
       tone: "ink",
     },
@@ -102,7 +103,7 @@ const localizedStages: Record<Language, ServiceStage[]> = {
       number: "02",
       title: "Gezielter Deutschunterricht",
       shortTitle: "Phase 02",
-      description: "Intensiver Sprachunterricht von A1 bis B1/B2 nach Goethe-Standards durch erfahrene muttersprachlich geschulte Lehrkräfte.",
+      description: "Intensiver Sprachunterricht von A1 bis B1/B2 sowie Vorbereitung auf anerkannte Prüfungen (Goethe-Zertifikat, telc) durch geschulte Lehrkräfte.",
       icon: Languages,
       tone: "sea",
     },
@@ -116,9 +117,9 @@ const localizedStages: Record<Language, ServiceStage[]> = {
     },
     {
       number: "04",
-      title: "Ausbildungsvertrag & Visum",
+      title: "Vertrags- & Visavorbereitung",
       shortTitle: "Phase 04",
-      description: "Unterzeichnung des Ausbildungsvertrags, Vorbereitung der Behördendokumente, Krankenversicherung und nationaler Visumantrag.",
+      description: "Unterstützung bei der Vorbereitung von Bewerbungsunterlagen und Visaterminen. Die Entscheidung über Visa liegt ausschließlich bei den deutschen Behörden.",
       icon: ShieldCheck,
       tone: "ink",
     },
@@ -160,7 +161,7 @@ const localizedStages: Record<Language, ServiceStage[]> = {
       number: "02",
       title: "Targeted German Language Courses",
       shortTitle: "Stage 02",
-      description: "Intensive training from A1 through B1/B2 following Goethe-Institut standards, guided by UNIMED German Education faculty.",
+      description: "Intensive training from A1 through B1/B2 preparing learners for recognized exams (Goethe-Zertifikat, telc), taught by UNIMED German Education graduates.",
       icon: Languages,
       tone: "sea",
     },
@@ -174,9 +175,9 @@ const localizedStages: Record<Language, ServiceStage[]> = {
     },
     {
       number: "04",
-      title: "Official Contracts & Visa Process",
+      title: "Contract & Visa Document Prep",
       shortTitle: "Stage 04",
-      description: "Securing training contracts (Ausbildungsvertrag), embassy appointments, health coverage, and national visa approvals.",
+      description: "Assisting learners with organized files and embassy readiness. Visa decisions rest solely with German embassies and authorities.",
       icon: ShieldCheck,
       tone: "ink",
     },
@@ -253,9 +254,12 @@ export default function Services() {
     return localizedStages[language] || localizedStages.id;
   }, [language]);
 
-  useEffect(() => {
-    document.title = `${t("services.eyebrow", "5 Program Kursus & Jalur Ke Jerman")} — ICH LIEBE DEUTSCH MEDAN`;
-  }, [language, t]);
+  useSEO({
+    title: `${t("services.eyebrow", "5 Program Kursus & Jalur Ke Jerman")} — ICH LIEBE DEUTSCH MEDAN`,
+    description: t("services.description", "Kursus bahasa Jerman A1–B2 dan bimbingan persiapan 5 jalur ke Jerman di Medan Polonia."),
+    canonicalPath: "/layanan",
+    lang: language,
+  });
 
   const selectedStage = stages[activeStage] || stages[0];
   const SelectedIcon = typeof selectedStage.icon === "function" ? selectedStage.icon : UsersRound;
@@ -275,14 +279,14 @@ export default function Services() {
               {t("services.title", "Pendidikan dan pelatihan terarah menuju Jerman.")}
             </h1>
             <p className="mt-7 max-w-xl text-[17px] leading-8 text-[#55736b]">
-              {t("services.description", "Kami menyediakan kursus bahasa Jerman komprehensif dan bimbingan lengkap untuk 5 program resmi: Ausbildung, Au Pair, FSJ/BFD, G to G Perawat, dan Kuliah/Studium.")}
+              {t("services.description", "Kami menyediakan kursus bahasa Jerman komprehensif dan bimbingan persiapan untuk 5 program: Ausbildung, Au Pair, FSJ/BFD, G to G Perawat, dan Kuliah/Studium.")}
             </p>
             <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
               <a href="https://wa.me/6282127324453" target="_blank" rel="noreferrer" className="inline-flex w-fit items-center gap-3 rounded-full bg-[#d35f46] px-5 py-3.5 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-[#fff8ee] shadow-[5px_5px_0_#173d3a] transition-all hover:-translate-y-1 hover:shadow-[7px_8px_0_#173d3a]">
                 {t("services.primary_cta", "Mulai Konsultasi")} <ArrowUpRight size={16} />
               </a>
-              <Link href="/jakarta#formulir" className="inline-flex w-fit items-center gap-2 px-3 py-3 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-[#486961] hover:text-[#d35f46]">
-                {t("common.contact_us", "Hubungi Kami")} <ArrowRight size={16} />
+              <Link href="/fuer-unternehmen" className="inline-flex w-fit items-center gap-2 px-3 py-3 font-mono-ui text-[11px] font-bold uppercase tracking-[0.12em] text-[#486961] hover:text-[#d35f46]">
+                {t("nav.b2b", "Untuk Perusahaan")} <ArrowRight size={16} />
               </Link>
             </div>
           </div>
@@ -290,9 +294,9 @@ export default function Services() {
             <StageArtwork stage={selectedStage} />
             <div className="absolute -bottom-7 -left-5 hidden w-52 -rotate-[5deg] rounded-xl border-2 border-[#173d3a] bg-[#f5eee3] p-4 shadow-[5px_6px_0_#173d3a] sm:block">
               <div className="flex items-center gap-2 font-mono-ui text-[9px] font-bold uppercase tracking-[0.12em] text-[#66817a]">
-                <BadgeCheck size={14} className="text-[#d35f46]" /> {t("services.badge_track", "Jalur Resmi Terverifikasi")}
+                <BadgeCheck size={14} className="text-[#d35f46]" /> {t("services.badge_track", "5 Jalur Tujuan")}
               </div>
-              <p className="mt-3 font-['Fraunces'] text-xl font-semibold leading-none">{t("services.badge_track_desc", "Dari Medan langsung terhubung ke Jerman.")}</p>
+              <p className="mt-3 font-['Fraunces'] text-xl font-semibold leading-none">{t("services.badge_track_desc", "Persiapan terarah dari Medan.")}</p>
             </div>
           </div>
         </section>
@@ -302,22 +306,22 @@ export default function Services() {
             <div className="flex gap-4">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f5eee3] text-[#d35f46]"><Languages size={19} /></div>
               <div>
-                <p className="font-['Fraunces'] text-2xl font-semibold leading-none">{t("services.pillar1_title", "Kurikulum Goethe Standar")}</p>
-                <p className="mt-2 text-sm leading-5 text-[#66817a]">{t("services.pillar1_text", "Materi terstruktur dari tingkat dasar A1 sampai kemahiran B2.")}</p>
+                <p className="font-['Fraunces'] text-2xl font-semibold leading-none">{t("services.pillar1_title", "Persiapan Ujian Diakui")}</p>
+                <p className="mt-2 text-sm leading-5 text-[#66817a]">{t("services.pillar1_text", "Materi terstruktur dari A1 sampai B2 untuk persiapan Goethe-Zertifikat atau telc.")}</p>
               </div>
             </div>
             <div className="flex gap-4">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f5eee3] text-[#d35f46]"><FileCheck2 size={19} /></div>
               <div>
                 <p className="font-['Fraunces'] text-2xl font-semibold leading-none">{t("services.pillar2_title", "Proses Transparan")}</p>
-                <p className="mt-2 text-sm leading-5 text-[#66817a]">{t("services.pillar2_text", "Setiap tahap bimbingan terdokumentasi rapi tanpa perantara gelap.")}</p>
+                <p className="mt-2 text-sm leading-5 text-[#66817a]">{t("services.pillar2_text", "Setiap tahap dijelaskan secara jujur tanpa janji hasil instan.")}</p>
               </div>
             </div>
             <div className="flex gap-4">
               <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f5eee3] text-[#d35f46]"><ShieldCheck size={19} /></div>
               <div>
-                <p className="font-['Fraunces'] text-2xl font-semibold leading-none">{t("services.pillar3_title", "Pendampingan Holistik")}</p>
-                <p className="mt-2 text-sm leading-5 text-[#66817a]">{t("services.pillar3_text", "Bimbingan bahasa, dokumen kontrak, visa, hingga adaptasi di Jerman.")}</p>
+                <p className="font-['Fraunces'] text-2xl font-semibold leading-none">{t("services.pillar3_title", "Pembekalan Wawancara & Budaya")}</p>
+                <p className="mt-2 text-sm leading-5 text-[#66817a]">{t("services.pillar3_text", "Latihan wawancara kerja online, CV Jerman, dan pemahaman etos kerja.")}</p>
               </div>
             </div>
           </div>

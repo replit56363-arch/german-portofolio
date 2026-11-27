@@ -16,6 +16,8 @@ import {
 import { Link } from "wouter";
 import { useCmsSection } from "@/lib/use-cms";
 import { useLanguage, type Language } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
+import { getSafeMediaUrl } from "@/lib/safe-url";
 import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 
@@ -106,10 +108,11 @@ function AchievementArtwork({ story, active }: { story: ReferenceStory; active: 
   const Icon = story.id === "catharine" || story.result === "1." ? Trophy : UsersRound;
   return (
     <div className={`relative min-h-[390px] overflow-hidden rounded-[1.7rem] p-7 transition-transform duration-300 sm:p-10 ${story.tone === "butter" ? "bg-[#f4c76b] text-[#173d3a]" : "bg-[#d86d50] text-[#fff8ee]"} ${active ? "rotate-0" : "rotate-[1.5deg]"}`}>
-      {story.imageUrl ? (
+      {getSafeMediaUrl(story.imageUrl) ? (
         <img
-          src={story.imageUrl}
+          src={getSafeMediaUrl(story.imageUrl)}
           alt={story.title}
+          referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover"
         />
       ) : (
@@ -149,9 +152,12 @@ export default function References() {
 
   const selectedStory = stories.find((story) => story.id === activeStory) ?? stories[0];
 
-  useEffect(() => {
-    document.title = `${t("ref.eyebrow", "Kisah Sukses Alumni")} — ICH LIEBE DEUTSCH MEDAN`;
-  }, [language, t]);
+  useSEO({
+    title: `${t("ref.eyebrow", "Referensi & Kisah Perjalanan")} — ICH LIEBE DEUTSCH MEDAN`,
+    description: t("ref.subtitle", "Pengalaman nyata pendiri dan alumni yang belajar bahasa Jerman dan beradaptasi di Jerman."),
+    canonicalPath: "/referensi",
+    lang: language,
+  });
 
   return (
     <div className="min-h-[100dvh] overflow-hidden bg-[#f5eee3] text-[#173d3a]">
@@ -281,11 +287,16 @@ export default function References() {
               {t("ref.cta_title", "Cerita sukses berikutnya bisa dimulai dari Anda.")}
             </h2>
             <p className="relative mt-6 max-w-lg text-[15px] leading-7 text-[#f9d6c9]">
-              {t("ref.cta_subtitle", "Mulai persiapan bahasa Jerman dan bimbingan 5 program resmi bersama ICH LIEBE DEUTSCH MEDAN.")}
+              {t("ref.cta_subtitle", "Mulai persiapan bahasa Jerman atau jelajahi profil kandidat bersama ICH LIEBE DEUTSCH MEDAN.")}
             </p>
-            <a href="https://wa.me/6282127324453" target="_blank" rel="noreferrer" className="relative mt-8 inline-flex items-center gap-3 rounded-full bg-[#f5eee3] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-transform hover:-translate-y-1">
-              {t("common.whatsapp_consult", "Konsultasi WhatsApp")} <ArrowUpRight size={16} />
-            </a>
+            <div className="relative mt-8 flex flex-wrap gap-3">
+              <a href="https://wa.me/6282127324453" target="_blank" rel="noreferrer" className="inline-flex items-center gap-3 rounded-full bg-[#f5eee3] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-transform hover:-translate-y-1">
+                {t("common.whatsapp_consult", "Konsultasi WhatsApp")} <ArrowUpRight size={16} />
+              </a>
+              <Link href="/ueber-die-gruenderin" className="inline-flex items-center gap-2 rounded-full border border-white/40 px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-white hover:bg-white/10">
+                {t("hero.founder_link", "Profil Pendiri")} <ArrowRight size={15} />
+              </Link>
+            </div>
           </div>
         </section>
       </main>

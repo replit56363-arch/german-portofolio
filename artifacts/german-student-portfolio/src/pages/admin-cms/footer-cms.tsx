@@ -225,6 +225,9 @@ export default function FooterCms() {
                   onChange={(e) => handleGeneralChange("contactEmail", e.target.value)}
                   className="field-input mt-1.5 font-mono text-xs"
                 />
+                <p className="mt-1 text-[11px] text-[#7893ad]">
+                  Saran B2B: Jika sudah memiliki domain sendiri, ganti Gmail dengan email domain profesional (mis. info@ichliebedeutschmedan.id).
+                </p>
               </div>
               <div>
                 <label className="block text-xs font-bold text-[#45627c]">Nomor WhatsApp / Telp</label>

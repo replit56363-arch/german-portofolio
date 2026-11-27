@@ -24,8 +24,12 @@ import type {
   AuthSession,
   DashboardSummary,
   HealthStatus,
+  Inquiry,
+  InquiryInput,
+  InquiryStatus,
   ListStudentsParams,
   LoginInput,
+  PublicStudent,
   SiteContent,
   SiteContentUpdate,
   Student,
@@ -956,4 +960,107 @@ export const useUpdateSiteContent = <TError = ErrorType<unknown>,
       > => {
       return useMutation(getUpdateSiteContentMutationOptions(options));
     }
+
+export type ListPublicStudentsParams = {
+  field?: string;
+  level?: string;
+  hasCertificate?: string;
+  onlineInterview?: string;
+  search?: string;
+};
+
+export const listPublicStudents = async (
+  params?: ListPublicStudentsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<PublicStudent[]> => {
+  const qs = new URLSearchParams();
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== "" && v !== "all") qs.append(k, String(v));
+  });
+  const q = qs.toString();
+  return customFetch<PublicStudent[]>(q ? `/api/public/students?${q}` : `/api/public/students`, {
+    ...options,
+    method: "GET",
+  });
+};
+
+export function useListPublicStudents(params?: ListPublicStudentsParams) {
+  return useQuery({
+    queryKey: [`/api/public/students`, params],
+    queryFn: ({ signal }) => listPublicStudents(params, { signal }),
+  });
+}
+
+export const createInquiry = async (
+  input: InquiryInput,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<Inquiry> => {
+  return customFetch<Inquiry>(`/api/inquiries`, {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(input),
+  });
+};
+
+export function useCreateInquiry() {
+  return useMutation({
+    mutationKey: ["createInquiry"],
+    mutationFn: (data: InquiryInput) => createInquiry(data),
+  });
+}
+
+export const listInquiries = async (
+  options?: Parameters<typeof customFetch>[1],
+): Promise<Inquiry[]> => {
+  return customFetch<Inquiry[]>(`/api/inquiries`, {
+    ...options,
+    method: "GET",
+  });
+};
+
+export function useListInquiries() {
+  return useQuery({
+    queryKey: [`/api/inquiries`],
+    queryFn: ({ signal }) => listInquiries({ signal }),
+  });
+}
+
+export const updateInquiryStatus = async (
+  id: number,
+  status: InquiryStatus,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<Inquiry> => {
+  return customFetch<Inquiry>(`/api/inquiries/${id}`, {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify({ status }),
+  });
+};
+
+export function useUpdateInquiryStatus() {
+  return useMutation({
+    mutationKey: ["updateInquiryStatus"],
+    mutationFn: ({ id, status }: { id: number; status: InquiryStatus }) =>
+      updateInquiryStatus(id, status),
+  });
+}
+
+export const deleteInquiry = async (
+  id: number,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<void> => {
+  return customFetch<void>(`/api/inquiries/${id}`, {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export function useDeleteInquiry() {
+  return useMutation({
+    mutationKey: ["deleteInquiry"],
+    mutationFn: (id: number) => deleteInquiry(id),
+  });
+}
 

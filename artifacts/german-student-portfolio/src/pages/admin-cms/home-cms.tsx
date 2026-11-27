@@ -220,6 +220,125 @@ export default function HomeCms() {
                     className="field-input mt-1.5"
                   />
                 </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#45627c]">
+                    Teks Tombol CTA B2B Perusahaan
+                  </label>
+                  <input
+                    type="text"
+                    value={form.b2bCtaText || ""}
+                    onChange={(e) => handleFieldChange("b2bCtaText", e.target.value)}
+                    className="field-input mt-1.5"
+                    placeholder="Kerja Sama Perusahaan"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#45627c]">
+                    Nomor Izin Lembaga (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={form.legalLicenseNumber || ""}
+                    onChange={(e) => handleFieldChange("legalLicenseNumber", e.target.value)}
+                    className="field-input mt-1.5 font-mono text-xs"
+                    placeholder="Kosongkan jika belum ada nomor izin resmi"
+                  />
+                  <p className="mt-1 text-[11px] text-[#7893ad]">
+                    Badge izin/terdaftar hanya ditampilkan di website publik jika kolom ini diisi.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* SECTION 1B: B2B SECTION (FÜR DEUTSCHE AUSBILDUNGSUNTERNEHMEN) */}
+          <section className="rounded-2xl border border-[#dce7ef] bg-white p-6 shadow-sm sm:p-7">
+            <div className="flex items-center justify-between border-b border-[#eef4f8] pb-4">
+              <div>
+                <SectionEyebrow>Perusahaan Jerman (B2B)</SectionEyebrow>
+                <h2 className="text-lg font-bold text-[#233d59]">1B. Sektor & Pesan Untuk Ausbildungsunternehmen</h2>
+              </div>
+              <span className="rounded-full bg-[#e1f7f2] px-2.5 py-0.5 text-[10px] font-bold text-[#17705b]">
+                B2B Fokus
+              </span>
+            </div>
+            <div className="mt-5 space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="block text-xs font-bold text-[#45627c]">Eyebrow B2B</label>
+                  <input
+                    type="text"
+                    value={form.b2bSection?.eyebrow || ""}
+                    onChange={(e) =>
+                      handleFieldChange("b2bSection", { ...(form.b2bSection || {}), eyebrow: e.target.value })
+                    }
+                    className="field-input mt-1.5"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-[#45627c]">Tombol Utama B2B</label>
+                  <input
+                    type="text"
+                    value={form.b2bSection?.ctaText || ""}
+                    onChange={(e) =>
+                      handleFieldChange("b2bSection", { ...(form.b2bSection || {}), ctaText: e.target.value })
+                    }
+                    className="field-input mt-1.5"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#45627c]">Judul Bagian B2B</label>
+                <input
+                  type="text"
+                  value={form.b2bSection?.title || ""}
+                  onChange={(e) =>
+                    handleFieldChange("b2bSection", { ...(form.b2bSection || {}), title: e.target.value })
+                  }
+                  className="field-input mt-1.5 font-semibold"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#45627c]">Deskripsi B2B</label>
+                <textarea
+                  rows={2}
+                  value={form.b2bSection?.subtitle || ""}
+                  onChange={(e) =>
+                    handleFieldChange("b2bSection", { ...(form.b2bSection || {}), subtitle: e.target.value })
+                  }
+                  className="field-input mt-1.5"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#45627c] mb-2">4 Sektor Utama (Pflege, Hotel & Gastronomie, Logistik, Weitere)</label>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {(form.b2bSection?.sectors || []).map((sector: any, idx: number) => (
+                    <div key={sector.id || idx} className="rounded-xl border border-[#e2ecf4] bg-[#f8fbfd] p-3 space-y-2">
+                      <input
+                        type="text"
+                        value={sector.title || ""}
+                        onChange={(e) => {
+                          const sectors = [...(form.b2bSection?.sectors || [])];
+                          sectors[idx] = { ...sector, title: e.target.value };
+                          handleFieldChange("b2bSection", { ...(form.b2bSection || {}), sectors });
+                        }}
+                        className="field-input bg-white text-xs font-bold"
+                        placeholder="Nama sektor"
+                      />
+                      <textarea
+                        rows={2}
+                        value={sector.description || ""}
+                        onChange={(e) => {
+                          const sectors = [...(form.b2bSection?.sectors || [])];
+                          sectors[idx] = { ...sector, description: e.target.value };
+                          handleFieldChange("b2bSection", { ...(form.b2bSection || {}), sectors });
+                        }}
+                        className="field-input bg-white text-xs"
+                        placeholder="Deskripsi sektor..."
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </section>
@@ -229,11 +348,11 @@ export default function HomeCms() {
             <div className="flex items-center justify-between border-b border-[#eef4f8] pb-4">
               <div>
                 <SectionEyebrow>Data & Fakta</SectionEyebrow>
-                <h2 className="text-lg font-bold text-[#233d59]">2. Angka Statistik (CRUD)</h2>
+                <h2 className="text-lg font-bold text-[#233d59]">2. Angka Statistik (CRUD & Visibilitas)</h2>
               </div>
               <button
                 type="button"
-                onClick={() => setEditingStat({ id: Date.now(), number: `0${(form.stats?.length || 0) + 1}`, value: "", label: "", detail: "" })}
+                onClick={() => setEditingStat({ id: Date.now(), number: `0${(form.stats?.length || 0) + 1}`, value: "", label: "", detail: "", visible: true })}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#ebf4fa] px-3 py-1.5 text-xs font-bold text-[#1b5a9f] hover:bg-[#d8eaf6]"
               >
                 <Plus size={14} /> Tambah Statistik
@@ -242,13 +361,18 @@ export default function HomeCms() {
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               {(form.stats || []).map((st: any, idx: number) => (
-                <div key={st.id || idx} className="rounded-xl border border-[#e2ecf4] bg-[#f8fbfd] p-3.5 relative group">
+                <div key={st.id || idx} className={`rounded-xl border p-3.5 relative group ${st.visible === false ? "border-dashed border-[#d8e0e8] bg-[#f9fafb] opacity-70" : "border-[#e2ecf4] bg-[#f8fbfd]"}`}>
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-[#7192af]">{st.number || `0${idx + 1}`}</span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-xs font-bold text-[#7192af]">{st.number || `0${idx + 1}`}</span>
+                      <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${st.visible === false ? "bg-[#e2e8f0] text-[#475569]" : "bg-[#e1f7f2] text-[#17705b]"}`}>
+                        {st.visible === false ? "Disembunyikan" : "Tayang"}
+                      </span>
+                    </div>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"
-                        onClick={() => setEditingStat({ ...st })}
+                        onClick={() => setEditingStat({ ...st, visible: st.visible !== false })}
                         className="rounded p-1 text-[#547392] hover:bg-white hover:text-[#1b5a9f]"
                         title="Edit statistik"
                       >
@@ -310,6 +434,27 @@ export default function HomeCms() {
                       placeholder="e.g. 01"
                       className="field-input mt-1 bg-white"
                     />
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-[11px] font-bold text-[#456380]">Detail Singkat</label>
+                    <input
+                      type="text"
+                      value={editingStat.detail || ""}
+                      onChange={(e) => setEditingStat({ ...editingStat, detail: e.target.value })}
+                      placeholder="Keterangan pendukung fakta"
+                      className="field-input mt-1 bg-white"
+                    />
+                  </div>
+                  <div className="flex items-end pb-1">
+                    <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-[#cfe0ef] bg-white px-3 py-2 text-xs font-bold text-[#1f4469]">
+                      <input
+                        type="checkbox"
+                        checked={editingStat.visible !== false}
+                        onChange={(e) => setEditingStat({ ...editingStat, visible: e.target.checked })}
+                        className="h-4 w-4 accent-[#1b5a9f]"
+                      />
+                      Tampilkan di Website
+                    </label>
                   </div>
                 </div>
                 <div className="mt-3 flex justify-end gap-2">

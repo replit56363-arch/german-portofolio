@@ -3,13 +3,31 @@ import { Link } from "wouter";
 import { ArrowUpRight, CheckCircle2, Clock3, FileCheck2, Play, UserRound } from "lucide-react";
 import type { Student, StudentLevel, StudentStatus } from "@workspace/api-client-react";
 
-export const statusLabel: Record<StudentStatus, string> = { training: "Dalam pelatihan", ready: "Siap ditempatkan", placed: "Sudah ditempatkan" };
+export const statusLabel: Record<StudentStatus, string> = {
+  training: "Dalam pelatihan",
+  in_progress: "Sedang kursus",
+  ready: "Siap ditempatkan",
+  placed: "Sudah ditempatkan",
+};
 export const levelLabel: Record<StudentLevel, string> = { A1: "Pemula", A2: "Dasar", B1: "Menengah", B2: "Mandiri" };
 
 export function StatusPill({ status }: { status: StudentStatus }) {
-  const styles = { training: "bg-[#fff5df] text-[#92601c] ring-[#f4dba9]", ready: "bg-[#e1f7f2] text-[#19725e] ring-[#b8e8dc]", placed: "bg-[#e5effd] text-[#245793] ring-[#c6dcf5]" };
-  const Icon = status === "training" ? Clock3 : status === "ready" ? CheckCircle2 : FileCheck2;
-  return <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${styles[status]}`} data-testid={`status-student-${status}`}><Icon size={13} />{statusLabel[status]}</span>;
+  const styles: Record<StudentStatus, string> = {
+    training: "bg-[#fff5df] text-[#92601c] ring-[#f4dba9]",
+    in_progress: "bg-[#f3eefc] text-[#5e3ea1] ring-[#d8c7f7]",
+    ready: "bg-[#e1f7f2] text-[#19725e] ring-[#b8e8dc]",
+    placed: "bg-[#e5effd] text-[#245793] ring-[#c6dcf5]",
+  };
+  const Icon = status === "training" || status === "in_progress" ? Clock3 : status === "ready" ? CheckCircle2 : FileCheck2;
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${styles[status] || styles.training}`}
+      data-testid={`status-student-${status}`}
+    >
+      <Icon size={13} />
+      {statusLabel[status] || status}
+    </span>
+  );
 }
 
 export function LevelBadge({ level, large = false }: { level: StudentLevel; large?: boolean }) {
@@ -25,13 +43,27 @@ export function StudentAvatar({ student, size = "md" }: { student: Pick<Student,
 
 export function StudentRow({ student }: { student: Student }) {
   return (
-    <Link href={`/students/${student.id}`} className="group flex flex-col gap-2 sm:grid sm:grid-cols-[minmax(200px,1.6fr)_100px_150px_115px_28px] items-start sm:items-center sm:gap-4 border-b border-[#e8eef4] px-4 py-3.5 sm:px-6 transition-colors last:border-0 hover:bg-[#f7fbfd]" data-testid={`row-student-${student.id}`}>
+    <Link href={`/students/${student.id}`} className="group flex flex-col gap-2 sm:grid sm:grid-cols-[minmax(220px,1.6fr)_90px_165px_145px_28px] items-start sm:items-center sm:gap-4 border-b border-[#e8eef4] px-4 py-3.5 sm:px-6 transition-colors last:border-0 hover:bg-[#f7fbfd]" data-testid={`row-student-${student.id}`}>
       <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
         <div className="flex min-w-0 items-center gap-3">
           <StudentAvatar student={student} size="sm" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-[#263b57] group-hover:text-[#1458a7]" data-testid={`text-student-name-${student.id}`}>{student.name}</p>
-            <p className="truncate text-xs text-[#8597ac]">{student.email}</p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <p className="truncate text-sm font-bold text-[#263b57] group-hover:text-[#1458a7]" data-testid={`text-student-name-${student.id}`}>{student.name}</p>
+              {student.publicConsent ? (
+                <span className="rounded bg-[#e1f7f2] px-1.5 py-0.5 text-[9px] font-bold text-[#17705b]">
+                  Publik · {student.publicCode || "OK"}
+                </span>
+              ) : (
+                <span className="rounded bg-[#f1f5f9] px-1.5 py-0.5 text-[9px] font-bold text-[#64748b]">
+                  Privat
+                </span>
+              )}
+            </div>
+            <p className="truncate text-xs text-[#8597ac]">
+              {student.email}
+              {student.ausbildungField ? ` · ${student.ausbildungField}` : ""}
+            </p>
           </div>
         </div>
         <ArrowUpRight size={17} className="text-[#a4b7c9] shrink-0 sm:hidden group-hover:text-[#1463b3]" />
@@ -42,7 +74,7 @@ export function StudentRow({ student }: { student: Student }) {
         <span className="text-xs font-medium text-[#788ca2]">· {student.cohort}</span>
       </div>
       <div className="hidden sm:block"><LevelBadge level={student.level} /></div>
-      <div className="hidden text-xs font-medium text-[#5c7088] sm:block">{student.cohort}</div>
+      <div className="hidden text-xs font-medium text-[#5c7088] sm:block truncate">{student.cohort}</div>
       <div className="hidden sm:block"><StatusPill status={student.status} /></div>
       <ArrowUpRight size={17} className="hidden text-[#a4b7c9] transition-transform sm:block group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#1463b3]" />
     </Link>

@@ -15,6 +15,8 @@ import {
 import { Link } from "wouter";
 import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
+import { useSEO } from "@/lib/use-seo";
+import { getSafeMediaUrl } from "@/lib/safe-url";
 
 type MediaCategory = "Semua" | "Televisi" | "Dokumenter" | string;
 
@@ -34,115 +36,17 @@ type MediaItem = {
 const initialMediaItems: MediaItem[] = [
   {
     id: 1,
-    date: "18 JUN 2024",
-    category: "Televisi",
-    channel: "stern TV Talk",
-    title: "Bagaimana peserta Ausbildung dari Indonesia membantu menjawab kebutuhan tenaga kerja?",
-    excerpt: "Percakapan tentang peluang, persiapan, dan perjalanan peserta Indonesia menuju dunia kerja Jerman.",
+    date: "01 AGU 2024",
+    category: "Dokumenter",
+    channel: "Ich Liebe Deutsch Medan",
+    title: "Mengenal Sistem Ausbildung di Jerman: Teori + Praktik Kerja Bergaji",
+    excerpt: "Penjelasan mengenai sistem sekolah kejuruan Berufsschule dan praktik kerja langsung di perusahaan Jerman.",
     featured: true,
     tone: "coral",
-  },
-  {
-    id: 2,
-    date: "14 JUN 2024",
-    category: "Televisi",
-    channel: "stern TV",
-    title: "Peserta Ausbildung dari Indonesia menghadapi kebutuhan tenaga kerja",
-    excerpt: "Liputan tentang peserta dari Indonesia yang memulai babak baru dalam pendidikan dan pekerjaan di Jerman.",
-    featured: true,
-    tone: "sea",
-  },
-  {
-    id: 3,
-    date: "02 MEI 2024",
-    category: "Dokumenter",
-    channel: "Spiegel TV",
-    title: "Mengapa sebuah hotel merekrut banyak peserta dari Indonesia?",
-    excerpt: "Spiegel TV melihat lebih dekat peran peserta Ausbildung dari Indonesia di Weissenhäuser Strand.",
-    tone: "butter",
-  },
-  {
-    id: 4,
-    date: "18 APR 2024",
-    category: "Televisi",
-    channel: "ZDF Wiso",
-    title: "Kekurangan tenaga kerja: apakah birokrasi menjadi penyebabnya?",
-    excerpt: "Laporan tentang proses yang perlu dilalui perusahaan dan calon tenaga kerja internasional.",
-    tone: "ink",
-  },
-  {
-    id: 5,
-    date: "09 MAR 2024",
-    category: "Dokumenter",
-    channel: "mdr Exakt",
-    title: "Selamat datang di dunia gastronomi",
-    excerpt: "Mengapa peserta Ausbildung dari Indonesia semakin dibutuhkan oleh industri hospitality.",
-    tone: "lavender",
-  },
-  {
-    id: 6,
-    date: "22 FEB 2024",
-    category: "Televisi",
-    channel: "ZDF heute",
-    title: "Tenaga kerja terampil dari Indonesia",
-    excerpt: "ZDF meliput peserta dan tenaga kerja dari Indonesia yang mengisi peluang kerja di Jerman.",
-    tone: "coral",
-  },
-  {
-    id: 7,
-    date: "11 JAN 2024",
-    category: "Dokumenter",
-    channel: "NDR Panorama",
-    title: "Peserta Ausbildung datang dari luar negeri",
-    excerpt: "Ketika perusahaan membutuhkan talenta baru, jalur internasional mulai menjadi bagian dari jawabannya.",
-    tone: "sea",
-  },
-  {
-    id: 8,
-    date: "04 DES 2023",
-    category: "Televisi",
-    channel: "Pro7 Galileo",
-    title: "Pencarian peserta Ausbildung 2.0",
-    excerpt: "Jerman menghadapi kekurangan pelamar dan perusahaan mulai mencari pendekatan baru.",
-    tone: "butter",
-  },
-  {
-    id: 9,
-    date: "19 NOV 2023",
-    category: "Dokumenter",
-    channel: "ARTE Thema",
-    title: "Dari Bali menuju Bayern",
-    excerpt: "Sebuah potret tentang peserta dari Indonesia yang membangun langkah baru di dunia kerja Jerman.",
-    tone: "ink",
-  },
-  {
-    id: 10,
-    date: "05 OKT 2023",
-    category: "Televisi",
-    channel: "mdr Exakt",
-    title: "Peserta dari Indonesia semakin dicari",
-    excerpt: "Cerita tentang Wolfgang Nickel dan peserta Ausbildung yang bekerja di Großpaschleben.",
-    tone: "lavender",
   },
 ];
 
 const categories: MediaCategory[] = ["Semua", "Televisi", "Dokumenter"];
-
-function MediaLogo() {
-  return (
-    <div className="flex items-center gap-3 text-[#173d3a]">
-      <div className="relative grid h-9 w-9 place-items-center rounded-full border-2 border-[#173d3a]">
-        <span className="absolute h-5 w-px rotate-45 bg-[#d35f46]" />
-        <span className="absolute h-5 w-px -rotate-45 bg-[#d35f46]" />
-        <span className="relative h-1.5 w-1.5 rounded-full bg-[#d35f46]" />
-      </div>
-      <div>
-        <div className="font-['Fraunces'] text-[20px] font-semibold leading-none tracking-[-0.04em]">Lernpfad</div>
-        <div className="mt-1 font-mono-ui text-[8px] font-bold uppercase tracking-[0.18em] text-[#77918b]">Indonesia · Deutschland</div>
-      </div>
-    </div>
-  );
-}
 
 function MediaLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
@@ -164,9 +68,9 @@ function MediaArtwork({ item, featured = false }: { item: MediaItem; featured?: 
 
   return (
     <div className={`relative overflow-hidden ${featured ? "aspect-[1.4] rounded-[1.6rem]" : "aspect-[1.25] rounded-[1.2rem]"} ${tones[item.tone] || tones.coral}`}>
-      {item.imageUrl ? (
+      {getSafeMediaUrl(item.imageUrl) ? (
         <img
-          src={item.imageUrl}
+          src={getSafeMediaUrl(item.imageUrl)}
           alt={item.title}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
@@ -213,9 +117,10 @@ export default function Media() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
 
-  useEffect(() => {
-    document.title = `${t("media.eyebrow", "Ruang Media & Liputan")} — ICH LIEBE DEUTSCH MEDAN`;
-  }, [language, t]);
+  useSEO({
+    title: `${t("media.eyebrow", "Ruang Media & Dokumentasi")} — ICH LIEBE DEUTSCH MEDAN`,
+    description: t("media.description", "Video suasana belajar bahasa Jerman dan edukasi program Ausbildung di Jerman."),
+  });
 
   const filteredItems = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -404,12 +309,12 @@ export default function Media() {
         <section className="mx-5 mb-10 mt-20 overflow-hidden rounded-[1.8rem] bg-[#d35f46] px-6 py-16 text-[#fff8ee] sm:px-12 lg:mx-auto lg:max-w-[1240px] lg:px-20 lg:py-20">
           <div className="relative max-w-2xl">
             <div className="absolute -right-56 -top-32 h-80 w-80 rounded-full border-[44px] border-[#f4c76b]/70" />
-            <MediaLabel light>{t("hero.badge", "Pilihan Resmi")}</MediaLabel>
+            <MediaLabel light>{t("media.eyebrow", "Dokumentasi & Edukasi")}</MediaLabel>
             <h2 className="relative mt-6 font-['Fraunces'] text-5xl font-medium leading-[.94] tracking-[-0.065em] sm:text-7xl">
-              {t("ref.cta_title", "Cerita sukses berikutnya bisa dimulai dari Anda.")}
+              {t("ref.cta_title", "Cerita perjalanan berikutnya bisa dimulai dari Anda.")}
             </h2>
             <p className="relative mt-6 max-w-lg text-[15px] leading-7 text-[#f9d6c9]">
-              {t("ref.cta_subtitle", "Mulai persiapan bahasa Jerman dan bimbingan 5 program resmi bersama ICH LIEBE DEUTSCH MEDAN.")}
+              {t("ref.cta_subtitle", "Mulai persiapan bahasa Jerman dan bimbingan 5 program persiapan bersama ICH LIEBE DEUTSCH MEDAN.")}
             </p>
             <a href="https://wa.me/6282127324453" target="_blank" rel="noreferrer" className="relative mt-8 inline-flex items-center gap-3 rounded-full bg-[#f5eee3] px-5 py-3.5 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#173d3a] transition-transform hover:-translate-y-1">
               {t("hero.cta_wa", "Konsultasi WhatsApp")} <ArrowUpRight size={16} />

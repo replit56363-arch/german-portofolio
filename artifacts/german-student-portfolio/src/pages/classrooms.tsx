@@ -25,6 +25,8 @@ import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 import { useCmsSection } from "@/lib/use-cms";
 import { useLanguage } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
+import { getSafeMediaUrl } from "@/lib/safe-url";
 
 interface ClassroomItem {
   id: number;
@@ -52,7 +54,7 @@ export default function ClassroomsPage() {
     "Ruang Teori & Grammatik",
     "Lab Audio-Visual (Hören)",
     "Ruang Diskusi (Sprechen)",
-    "Pojok Ujian Goethe",
+    "Perpustakaan & Latihan Ujian",
     "Lounge & Konsultasi",
   ];
 
@@ -63,7 +65,7 @@ export default function ClassroomsPage() {
     if (lower.includes("teori")) return t("classroom.filter_theory", "Theorie & Grammatik");
     if (lower.includes("audio") || lower.includes("hören")) return t("classroom.filter_audio", "Audiovisuelles Labor (Hören)");
     if (lower.includes("diskusi") || lower.includes("sprechen")) return t("classroom.filter_discussion", "Diskussionsraum (Sprechen)");
-    if (lower.includes("goethe") || lower.includes("perpustakaan")) return t("classroom.filter_library", "Goethe-Prüfungsecke");
+    if (lower.includes("goethe") || lower.includes("perpustakaan")) return t("classroom.filter_library", "Bibliothek & Prüfungsvorbereitung");
     if (lower.includes("lounge") || lower.includes("konsultasi")) return t("classroom.filter_lounge", "Lounge & Beratung");
     return cat;
   };
@@ -74,25 +76,25 @@ export default function ClassroomsPage() {
     {
       id: 1,
       title: language !== "id" ? t("classroom.feature_ac") : (cmsData?.facilityHighlights?.[0]?.title || "Ruangan Ber-AC & Nyaman"),
-      description: language !== "id" ? t("classroom.feature_ac_desc") : (cmsData?.facilityHighlights?.[0]?.description || "Setiap kelas dilengkapi pendingin udara (AC) berkualitas untuk kenyamanan belajar intensif berjam-jam tanpa distraksi."),
+      description: language !== "id" ? t("classroom.feature_ac_desc") : (cmsData?.facilityHighlights?.[0]?.description || "Setiap kelas dilengkapi pendingin udara (AC) berkualitas untuk kenyamanan belajar intensif tanpa distraksi."),
       icon: "Wind",
     },
     {
       id: 2,
-      title: language !== "id" ? t("classroom.feature_audio") : (cmsData?.facilityHighlights?.[1]?.title || "Sistem Audio Standar Ujian Goethe"),
-      description: language !== "id" ? t("classroom.feature_audio_desc") : (cmsData?.facilityHighlights?.[1]?.description || "Speaker Hi-Fi fidelitas tinggi untuk latihan Hörverstehen dengan kejelasan pelafalan dialek Hochdeutsch asli Jerman."),
+      title: language !== "id" ? t("classroom.feature_audio") : (cmsData?.facilityHighlights?.[1]?.title || "Sistem Audio Latihan Mendengar"),
+      description: language !== "id" ? t("classroom.feature_audio_desc") : (cmsData?.facilityHighlights?.[1]?.description || "Speaker fidelitas tinggi untuk latihan Hörverstehen dengan pelafalan Hochdeutsch yang jelas untuk persiapan ujian bahasa."),
       icon: "Volume2",
     },
     {
       id: 3,
       title: language !== "id" ? t("classroom.feature_tv") : (cmsData?.facilityHighlights?.[2]?.title || "Smart TV & Presentasi Digital"),
-      description: language !== "id" ? t("classroom.feature_tv_desc") : (cmsData?.facilityHighlights?.[2]?.description || "Layar pintar interaktif untuk demonstrasi tata bahasa, pemutaran film kebudayaan Jerman, dan latihan soal bersama."),
+      description: language !== "id" ? t("classroom.feature_tv_desc") : (cmsData?.facilityHighlights?.[2]?.description || "Layar pintar interaktif untuk demonstrasi tata bahasa, video situasi kerja di Jerman, dan latihan soal bersama."),
       icon: "Tv",
     },
     {
       id: 4,
-      title: language !== "id" ? t("classroom.feature_books") : (cmsData?.facilityHighlights?.[3]?.title || "Koleksi Buku Diktat Resmi Jerman"),
-      description: language !== "id" ? t("classroom.feature_books_desc") : (cmsData?.facilityHighlights?.[3]?.description || "Buku panduan terbaru (Netzwerk Neu, Aspekte Neu, Fit fürs Goethe-Zertifikat A1-B2) dan kamus lengkap."),
+      title: language !== "id" ? t("classroom.feature_books") : (cmsData?.facilityHighlights?.[3]?.title || "Koleksi Buku Referensi Bahasa Jerman"),
+      description: language !== "id" ? t("classroom.feature_books_desc") : (cmsData?.facilityHighlights?.[3]?.description || "Buku panduan pembelajaran (Netzwerk Neu, Aspekte Neu, materi latihan sertifikasi A1–B2) dan kamus lengkap."),
       icon: "BookOpen",
     },
   ];
@@ -119,9 +121,16 @@ export default function ClassroomsPage() {
     }
   };
 
-  const heroEyebrow = language !== "id" ? t("classroom.eyebrow") : (cmsData?.headerEyebrow || "Fasilitas & Kampus Medan");
+  const heroEyebrow = language !== "id" ? t("classroom.eyebrow") : (cmsData?.headerEyebrow || "Fasilitas & Kampus ILD Medan");
   const heroTitle = language !== "id" ? t("classroom.title") : (cmsData?.headerTitle || "Ruangan Kelas & Sarana Belajar Modern");
-  const heroSubtitle = language !== "id" ? t("classroom.subtitle") : (cmsData?.headerSubtitle || "Fasilitas ber-AC, multimedia audio-visual standar Goethe-Institut, dan perpustakaan literatur Jerman di Jl. Ternak II No. 39 Medan Polonia yang dirancang untuk mendukung 4 keterampilan bahasa: Hören, Lesen, Schreiben, dan Sprechen.");
+  const heroSubtitle = language !== "id" ? t("classroom.subtitle") : (cmsData?.headerSubtitle || "Fasilitas belajar ber-AC, sarana audio-visual untuk latihan mendengar (Hörverstehen), dan koleksi literatur bahasa Jerman di Jl. Ternak II No. 39 Medan Polonia.");
+
+  useSEO({
+    title: `${heroTitle} — ICH LIEBE DEUTSCH MEDAN`,
+    description: heroSubtitle,
+    canonicalPath: "/ruangan-kelas",
+    lang: language,
+  });
 
   return (
     <div className="min-h-screen bg-[#f8fafc] text-[#1e293b] flex flex-col selection:bg-[#1b5a9f] selection:text-white">
@@ -146,10 +155,6 @@ export default function ClassroomsPage() {
             <span className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
               <MapPin size={13} className="text-amber-300" />
               {t("classroom.badge_address", "Jl. Ternak II No. 39, Medan Polonia")}
-            </span>
-            <span className="flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/15">
-              <ShieldCheck size={13} className="text-emerald-300" />
-              {language !== "id" ? t("classroom.badge_registered", "Offiziell registriertes & lizenziertes Institut") : "Lembaga Resmi Terdaftar & Berizin"}
             </span>
           </div>
         </div>
@@ -224,7 +229,7 @@ export default function ClassroomsPage() {
                 {/* Photo & Badge */}
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-100">
                   <img
-                    src={room.imageUrl}
+                    src={getSafeMediaUrl(room.imageUrl) || "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&q=80"}
                     alt={room.name}
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
@@ -329,7 +334,7 @@ export default function ClassroomsPage() {
             {/* Header Image */}
             <div className="relative aspect-[16/9] w-full bg-slate-100">
               <img
-                src={activeRoom.imageUrl}
+                src={getSafeMediaUrl(activeRoom.imageUrl) || "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=800&q=80"}
                 alt={activeRoom.name}
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
@@ -400,15 +405,19 @@ export default function ClassroomsPage() {
                     Galeri Foto Tambahan
                   </h4>
                   <div className="grid grid-cols-2 gap-3">
-                    {activeRoom.gallery.map((gUrl, idx) => (
-                      <img
-                        key={idx}
-                        src={gUrl}
-                        alt={`${activeRoom.name} foto ${idx + 1}`}
-                        referrerPolicy="no-referrer"
-                        className="w-full h-28 rounded-xl object-cover border border-slate-200"
-                      />
-                    ))}
+                    {activeRoom.gallery.map((gUrl, idx) => {
+                      const safe = getSafeMediaUrl(gUrl);
+                      if (!safe) return null;
+                      return (
+                        <img
+                          key={idx}
+                          src={safe}
+                          alt={`${activeRoom.name} foto ${idx + 1}`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-28 rounded-xl object-cover border border-slate-200"
+                        />
+                      );
+                    })}
                   </div>
                 </div>
               )}

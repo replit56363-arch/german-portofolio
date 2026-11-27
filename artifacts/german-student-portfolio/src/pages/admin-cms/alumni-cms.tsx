@@ -36,12 +36,17 @@ export default function AlumniCms() {
     program: "Ausbildung Keperawatan (Pflegefachfrau)",
     category: "Ausbildung",
     year: new Date().getFullYear().toString(),
+    courseYear: new Date().getFullYear().toString(),
+    germanLevel: "B2",
+    postCourseAchievement: "",
+    ausbildungStatus: "",
     city: "Frankfurt am Main",
-    workplace: "Universitätsklinikum Frankfurt",
+    workplace: "",
     imageUrl: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=800&q=80",
-    quote: "Belajar di ILD Medan dari nol hingga lulus B2 dan diterima di Jerman.",
+    quote: "Belajar di ILD Medan hingga siap berkomunikasi di Jerman.",
     fullStory: "",
     verified: true,
+    publicConsent: true,
     featured: true,
   });
 
@@ -53,6 +58,12 @@ export default function AlumniCms() {
     setSaved(false);
     setError("");
     setForm((prev: any) => ({ ...prev, [key]: value }));
+  };
+
+  const toggleStatVisible = (index: number) => {
+    const stats = [...(form.stats || [])];
+    stats[index] = { ...stats[index], visible: stats[index].visible === false ? true : false };
+    handleHeaderChange("stats", stats);
   };
 
   const handleSave = () => {
@@ -106,12 +117,17 @@ export default function AlumniCms() {
       program: "Ausbildung Keperawatan",
       category: "Ausbildung",
       year: new Date().getFullYear().toString(),
+      courseYear: new Date().getFullYear().toString(),
+      germanLevel: "B1",
+      postCourseAchievement: "",
+      ausbildungStatus: "",
       city: "Frankfurt am Main",
       workplace: "",
       imageUrl: "https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?w=800&q=80",
       quote: "",
       fullStory: "",
       verified: true,
+      publicConsent: true,
       featured: true,
     });
     setIsModalOpen(true);
@@ -119,7 +135,7 @@ export default function AlumniCms() {
 
   const openEditModal = (item: any, index: number) => {
     setEditingIndex(index);
-    setItemForm({ ...item });
+    setItemForm({ ...item, publicConsent: item.publicConsent !== false });
     setIsModalOpen(true);
   };
 
@@ -155,7 +171,7 @@ export default function AlumniCms() {
   return (
     <CmsLayout
       title="Kelola Foto Alumni"
-      subtitle="Atur foto dokumentasi, kisah inspirasi, kategori jalur (Ausbildung, Au Pair, FSJ, G to G, Kuliah), dan kota alumni di Jerman."
+      subtitle="Atur dokumentasi alumni (hanya yang memiliki persetujuan/consent), tahun kursus, level Jerman, dan visibilitas statistik."
       publicHref="/alumni"
       isSaved={saved}
       isSaving={updateMutation.isPending}
@@ -201,6 +217,40 @@ export default function AlumniCms() {
         </div>
       </div>
 
+      {/* Statistik Visibility Toggle */}
+      {Array.isArray(form.stats) && form.stats.length > 0 && (
+        <div className="bg-white p-5 rounded-2xl border border-[#dfe8f0] shadow-sm space-y-3">
+          <div>
+            <h3 className="font-bold text-[#213853] text-sm">Visibilitas Statistik Halaman Alumni</h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Statistik seperti "100%" atau "25+" dimatikan secara default agar tidak menampilkan klaim tanpa bukti. Aktifkan hanya jika data terverifikasi tersedia.
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {form.stats.map((st: any, idx: number) => (
+              <label
+                key={st.id || idx}
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 text-xs ${
+                  st.visible === false ? "border-dashed border-slate-300 bg-slate-50 opacity-75" : "border-[#c7dfef] bg-[#f4fafe]"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={st.visible !== false}
+                  onChange={() => toggleStatVisible(idx)}
+                  className="mt-0.5 h-4 w-4 accent-[#1b5a9f]"
+                />
+                <div>
+                  <p className="font-mono font-bold text-[#1e4875]">{st.value}</p>
+                  <p className="font-semibold text-slate-700">{st.label}</p>
+                  <p className="text-[10px] text-slate-500">{st.visible === false ? "Tersembunyi" : "Ditampilkan"}</p>
+                </div>
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
       {/* Alumni Photo Items */}
       <div className="bg-white rounded-2xl border border-[#dfe8f0] shadow-sm overflow-hidden">
         <div className="p-4 sm:p-5 border-b border-[#e7eef4] flex items-center justify-between">
@@ -209,7 +259,7 @@ export default function AlumniCms() {
               Daftar Foto & Kisah Alumni ({items.length})
             </h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Klik tambah atau edit untuk memperbarui foto dan kutipan testimoni alumni.
+              Hanya item dengan status "Persetujuan Publik (Consent)" aktif yang akan tampil di halaman /alumni.
             </p>
           </div>
           <button
@@ -241,9 +291,19 @@ export default function AlumniCms() {
                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[#1b5a9f] text-white">
                       {item.category}
                     </span>
+                    {item.germanLevel && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900">
+                        {item.germanLevel}
+                      </span>
+                    )}
                     <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-100 text-amber-900">
-                      Tahun {item.year}
+                      Tahun {item.courseYear || item.year}
                     </span>
+                    {item.publicConsent === false && (
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 text-slate-700">
+                        Privat (No Consent)
+                      </span>
+                    )}
                   </div>
                   <div className="text-xs text-slate-600 font-medium mt-1">{item.program}</div>
                   <div className="flex items-center gap-3 text-xs text-slate-500 mt-1">
@@ -308,7 +368,7 @@ export default function AlumniCms() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Kategori Jalur</label>
                   <select
@@ -325,14 +385,28 @@ export default function AlumniCms() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Tahun Keberangkatan</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Tahun Kursus</label>
                   <input
                     type="text"
-                    value={itemForm.year}
-                    onChange={(e) => setItemForm({ ...itemForm, year: e.target.value })}
+                    value={itemForm.courseYear || itemForm.year}
+                    onChange={(e) => setItemForm({ ...itemForm, courseYear: e.target.value, year: e.target.value })}
                     placeholder="2024"
                     className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"
                   />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Level Jerman</label>
+                  <select
+                    value={itemForm.germanLevel || "B1"}
+                    onChange={(e) => setItemForm({ ...itemForm, germanLevel: e.target.value })}
+                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"
+                  >
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1">B1</option>
+                    <option value="B2">B2</option>
+                  </select>
                 </div>
               </div>
 
@@ -345,6 +419,29 @@ export default function AlumniCms() {
                   placeholder="Contoh: Ausbildung Keperawatan (Pflegefachfrau)"
                   className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Pencapaian Pasca Kursus</label>
+                  <input
+                    type="text"
+                    value={itemForm.postCourseAchievement || ""}
+                    onChange={(e) => setItemForm({ ...itemForm, postCourseAchievement: e.target.value })}
+                    placeholder="Contoh: Lulus ujian B2 & diterima Ausbildung"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Status di Jerman</label>
+                  <input
+                    type="text"
+                    value={itemForm.ausbildungStatus || ""}
+                    onChange={(e) => setItemForm({ ...itemForm, ausbildungStatus: e.target.value })}
+                    placeholder="Contoh: Sedang menjalani Ausbildung"
+                    className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -365,7 +462,7 @@ export default function AlumniCms() {
                     type="text"
                     value={itemForm.workplace || ""}
                     onChange={(e) => setItemForm({ ...itemForm, workplace: e.target.value })}
-                    placeholder="Universitätsklinikum Frankfurt"
+                    placeholder="Klinik / Hotel di Jerman"
                     className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"
                   />
                 </div>
@@ -402,6 +499,16 @@ export default function AlumniCms() {
                   className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl"
                 />
               </div>
+
+              <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-bold text-emerald-900">
+                <input
+                  type="checkbox"
+                  checked={itemForm.publicConsent !== false}
+                  onChange={(e) => setItemForm({ ...itemForm, publicConsent: e.target.checked })}
+                  className="h-4 w-4 accent-[#1b5a9f]"
+                />
+                Alumni menyetujui foto & kisahnya tampil di halaman publik (/alumni)
+              </label>
 
               <div className="flex justify-end gap-3 pt-4 border-t border-slate-100">
                 <button

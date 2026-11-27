@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import { useCmsSection } from "@/lib/use-cms";
+import { useLanguage } from "@/lib/language-context";
+import { useSEO } from "@/lib/use-seo";
 import { PublicNavbar } from "@/components/public-navbar";
 import { PublicFooter } from "@/components/public-footer";
 
@@ -49,22 +51,6 @@ const defaultPlacementSteps = [
   },
 ];
 
-function PlacementsLogo() {
-  return (
-    <div className="flex items-center gap-3 text-[#173d3a]">
-      <div className="relative grid h-9 w-9 place-items-center rounded-full border-2 border-[#173d3a]">
-        <span className="absolute h-5 w-px rotate-45 bg-[#d35f46]" />
-        <span className="absolute h-5 w-px -rotate-45 bg-[#d35f46]" />
-        <span className="relative h-1.5 w-1.5 rounded-full bg-[#d35f46]" />
-      </div>
-      <div>
-        <div className="font-['Fraunces'] text-[20px] font-semibold leading-none tracking-[-0.04em]">Lernpfad</div>
-        <div className="mt-1 font-mono-ui text-[8px] font-bold uppercase tracking-[0.18em] text-[#77918b]">Indonesia · Deutschland</div>
-      </div>
-    </div>
-  );
-}
-
 function PlacementLabel({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
   return (
     <div className={`flex items-center gap-3 font-mono-ui text-[10px] font-bold uppercase tracking-[0.2em] ${light ? "text-[#f5eee3]" : "text-[#d35f46]"}`}>
@@ -94,7 +80,7 @@ function PlacementArtwork({ step }: { step: any }) {
         <span className="font-mono-ui text-[9px] font-bold tracking-[0.14em] opacity-65">LANGKAH {step.number}</span>
       </div>
       <div className="absolute bottom-9 left-8 right-8 z-10 sm:left-10 sm:right-10">
-        <p className="font-mono-ui text-[9px] font-bold uppercase tracking-[0.15em] opacity-70">Penempatan yang berhasil</p>
+        <p className="font-mono-ui text-[9px] font-bold uppercase tracking-[0.15em] opacity-70">Persiapan Terstruktur</p>
         <h2 className="mt-3 max-w-md font-['Fraunces'] text-5xl font-semibold leading-[.86] tracking-[-0.065em]">{step.title}</h2>
         <p className="mt-5 max-w-sm text-sm leading-6 opacity-80">{step.description}</p>
       </div>
@@ -103,6 +89,7 @@ function PlacementArtwork({ step }: { step: any }) {
 }
 
 export default function Placements() {
+  const { language, t } = useLanguage();
   const { data: cmsData } = useCmsSection("placements");
   const [activeStep, setActiveStep] = useState(0);
 
@@ -113,12 +100,18 @@ export default function Placements() {
     return defaultPlacementSteps;
   }, [cmsData?.steps]);
 
-  useEffect(() => {
-    document.title = `${cmsData?.title || "Penempatan Berhasil"} — Lernpfad`;
-    return () => {
-      document.title = "Lernpfad — Talent Indonesia untuk Jerman";
-    };
-  }, [cmsData?.title]);
+  const pageTitle = cmsData?.headerTitle || cmsData?.title || t("nav.placements", "Tahapan Pendampingan & Persiapan");
+  const pageSubtitle =
+    cmsData?.headerSubtitle ||
+    cmsData?.description ||
+    "Proses pendampingan yang transparan, realistis, dan berfokus pada kesiapan bahasa serta wawancara peserta.";
+
+  useSEO({
+    title: `${pageTitle} — ICH LIEBE DEUTSCH MEDAN`,
+    description: pageSubtitle,
+    canonicalPath: "/penempatan-berhasil",
+    lang: language,
+  });
 
   const step = steps[activeStep] || steps[0] || defaultPlacementSteps[0];
   const StepIcon = typeof step.icon === "function" ? step.icon : Compass;
@@ -131,12 +124,12 @@ export default function Placements() {
         <section className="mx-auto grid max-w-[1240px] gap-14 px-5 pb-24 pt-16 lg:grid-cols-[1.05fr_.95fr] lg:items-center lg:px-8 lg:pb-32 lg:pt-24">
           <div>
             <Link href="/referensi" className="mb-10 inline-flex items-center gap-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#77918b] hover:text-[#d35f46]"><ArrowLeft size={14} /> Kembali ke referensi</Link>
-            <PlacementLabel>{cmsData?.eyebrow || "Penempatan berhasil"}</PlacementLabel>
-            <h1 className="mt-6 max-w-2xl font-['Fraunces'] text-6xl font-medium leading-[.89] tracking-[-0.075em] sm:text-8xl">
-              {cmsData?.title || "Ketika orang yang tepat bertemu tempat yang tepat."}
+            <PlacementLabel>{cmsData?.headerEyebrow || cmsData?.eyebrow || "Tahapan Pendampingan"}</PlacementLabel>
+            <h1 className="mt-6 max-w-2xl font-['Fraunces'] text-5xl font-medium leading-[.92] tracking-[-0.075em] sm:text-7xl">
+              {pageTitle}
             </h1>
             <p className="mt-7 max-w-xl text-[17px] leading-8 text-[#55736b]">
-              {cmsData?.description || "Penempatan bukan hanya soal mengisi posisi. Ini tentang membangun awal yang baik untuk peserta, perusahaan, dan hubungan yang ingin bertahan lebih lama."}
+              {pageSubtitle}
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
               <span className="inline-flex items-center gap-2 rounded-full bg-[#e7f0e9] px-3 py-2 text-xs font-semibold text-[#486961]">
@@ -232,8 +225,8 @@ export default function Placements() {
                 </div>
                 <h3 className="mt-5 font-['Fraunces'] text-4xl font-semibold leading-none tracking-[-0.05em] text-[#173d3a]">{step.title}</h3>
                 <p className="mt-4 max-w-xl text-[15px] leading-7 text-[#4f6b64]">{step.description}</p>
-                <Link href="/ag-anfrage" className="mt-7 inline-flex items-center gap-2 border-b border-[#d35f46] pb-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#d35f46]">
-                  Diskusikan kebutuhan Anda <ArrowRight size={14} />
+                <Link href="/fuer-unternehmen" className="mt-7 inline-flex items-center gap-2 border-b border-[#d35f46] pb-2 font-mono-ui text-[10px] font-bold uppercase tracking-[0.14em] text-[#d35f46]">
+                  {t("nav.b2b", "Diskusikan kebutuhan perusahaan")} <ArrowRight size={14} />
                 </Link>
               </div>
             </div>

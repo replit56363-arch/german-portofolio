@@ -30,9 +30,14 @@ import PartnerCms from "@/pages/admin-cms/partner-cms";
 import LogosCms from "@/pages/admin-cms/logos-cms";
 import NavbarCms from "@/pages/admin-cms/navbar-cms";
 import FooterCms from "@/pages/admin-cms/footer-cms";
+import FounderCms from "@/pages/admin-cms/founder-cms";
+import LegalCms from "@/pages/admin-cms/legal-cms";
+import AdminInquiries from "@/pages/admin-inquiries";
 import StudentsPublic from "@/pages/students-public";
 import AlumniPage from "@/pages/alumni";
 import ClassroomsPage from "@/pages/classrooms";
+import FounderPage from "@/pages/founder";
+import LegalPage from "@/pages/legal-page";
 import Login from "@/pages/login";
 import NotFound from "@/pages/not-found";
 import Students from "@/pages/students";
@@ -59,13 +64,29 @@ function Router() {
         <Route path="/medan" component={Jakarta} />
         <Route path="/jakarta" component={Jakarta} />
         <Route path="/layanan" component={Services} />
-        <Route path="/ag-anfrage" component={EmployerInquiry} />
         <Route path="/referensi" component={References} />
         <Route path="/penempatan-berhasil" component={Placements} />
-        
-        {/* New Public Pages */}
+
+        {/* B2B, Kandidat, Pendiri & Legal routes (canonical + legacy aliases) */}
+        <Route path="/fuer-unternehmen" component={EmployerInquiry} />
+        <Route path="/unternehmen" component={EmployerInquiry} />
+        <Route path="/ag-anfrage" component={EmployerInquiry} />
+
+        <Route path="/kandidaten" component={StudentsPublic} />
+        <Route path="/kandidaten/:id" component={StudentsPublic} />
         <Route path="/siswa" component={StudentsPublic} />
         <Route path="/data-siswa" component={StudentsPublic} />
+
+        <Route path="/ueber-die-gruenderin" component={FounderPage} />
+        <Route path="/pendiri" component={FounderPage} />
+
+        <Route path="/impressum">
+          <LegalPage mode="impressum" />
+        </Route>
+        <Route path="/datenschutz">
+          <LegalPage mode="datenschutz" />
+        </Route>
+
         <Route path="/alumni" component={AlumniPage} />
         <Route path="/foto-alumni" component={AlumniPage} />
         <Route path="/ruangan-kelas" component={ClassroomsPage} />
@@ -84,6 +105,9 @@ function Router() {
         <Route path="/admin/dashboard">
           <AppShell><Dashboard /></AppShell>
         </Route>
+        <Route path="/admin/inquiries">
+          <AppShell><AdminInquiries /></AppShell>
+        </Route>
         <Route path="/admin/login" component={Login} />
         <Route path="/admin/siswa">
           <AppShell><StudentsCms /></AppShell>
@@ -96,6 +120,12 @@ function Router() {
         </Route>
         <Route path="/admin/cms/home">
           <AppShell><HomeCms /></AppShell>
+        </Route>
+        <Route path="/admin/cms/founder">
+          <AppShell><FounderCms /></AppShell>
+        </Route>
+        <Route path="/admin/cms/legal">
+          <AppShell><LegalCms /></AppShell>
         </Route>
         <Route path="/admin/cms/students">
           <AppShell><StudentsCms /></AppShell>

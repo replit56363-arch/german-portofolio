@@ -34,6 +34,7 @@ import FounderCms from "@/pages/admin-cms/founder-cms";
 import LegalCms from "@/pages/admin-cms/legal-cms";
 import AdminInquiries from "@/pages/admin-inquiries";
 import StudentsPublic from "@/pages/students-public";
+import CandidateDetail from "@/pages/candidate-detail";
 import AlumniPage from "@/pages/alumni";
 import ClassroomsPage from "@/pages/classrooms";
 import FounderPage from "@/pages/founder";
@@ -73,8 +74,9 @@ function Router() {
         <Route path="/ag-anfrage" component={EmployerInquiry} />
 
         <Route path="/kandidaten" component={StudentsPublic} />
-        <Route path="/kandidaten/:id" component={StudentsPublic} />
+        <Route path="/kandidaten/:id" component={CandidateDetail} />
         <Route path="/siswa" component={StudentsPublic} />
+        <Route path="/siswa/:id" component={CandidateDetail} />
         <Route path="/data-siswa" component={StudentsPublic} />
 
         <Route path="/ueber-die-gruenderin" component={FounderPage} />
